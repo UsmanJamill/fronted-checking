@@ -33,7 +33,7 @@ export function ProductView({ product: p, description, crumb }: { product: Produ
           <h1 className="product_title entry-title" style={{ fontSize: 30 }}>{p.title}</h1>
           <div className="flex wrap fl_between al_center price-review"><p className="price_range"><PriceParts price={v.price} compare={v.compare} /></p></div>
           <div className="pr_short_des rtet4" dangerouslySetInnerHTML={{ __html: description }} />
-          <div><p><strong>Note:</strong></p><p><strong>50%</strong> payment is required in advance. After placing an order, you will receive a call from one of our representatives.<br /></p></div>
+          <div><p><strong>Note:</strong></p><p>After placing an order, you will receive a call from one of our representatives.<br /></p></div>
           <div ref={form}><ProductForm product={p} variant={v} onVariant={setV} /></div>
           <div className="extra-link mt__35 fwsb"><a className="ajax_pp_js cd chp" href="#" role="button" onClick={e => { e.preventDefault(); setModal({ kind: 'ask', handle: p.handle, title: p.title }); }}>Ask a Question</a></div>
           <div className="product_meta"><span className="sku_wrapper">SKU: <span className="sku value cb">{v.sku || 'N/A'}</span></span></div>

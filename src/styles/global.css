@@ -88,7 +88,7 @@
 .fc-clear a { margin-left: 10px; text-decoration: underline; }
 .fc-checkout, .fc-account { max-width: 640px; margin: auto; }
 .fc-checkout__line { gap: 15px; padding: 15px 0; border-bottom: 1px solid var(--fc-line); } .fc-checkout__line img { object-fit: contain; } .fc-checkout__name { flex: 1; } .fc-checkout__total { padding: 20px 0; }
-.fc-account .nt_mini_cart { position: static; height: auto; } .fc-account .mini_cart_content { position: static; }
+.fc-account .nt_mini_cart, .fc-account .mini_cart_wrap, .fc-account .mini_cart_content, .fc-account .fixcl-scroll-content { position: static; height: auto; overflow: visible; display: block; }
 .fc-searchbox { gap: 10px; max-width: 500px; margin: 30px auto; } .fc-searchbox input { flex: 1; }
 html.hside_opened { overflow: hidden; }
 :focus-visible { outline: 2px solid var(--fc-primary); outline-offset: 2px; }
@@ -126,3 +126,18 @@ html.hside_opened { overflow: hidden; }
 .fc-notice { width: max-content; max-width: 90vw; }
 .fc-field { margin-bottom: 15px; } .fc-field label { display: block; margin-bottom: 5px; color: #222; } .fc-field input, .fc-field textarea { width: 100%; } .fc-field [aria-invalid='true'] { border-color: #ec0101; }
 .fc-field__error { display: block; margin-top: 4px; color: #ec0101; font-size: 13px; } .fc-field .required { color: #ec0101; }
+
+/* payment choice and bank details */
+.fc-checkout h3 { margin-top: 25px; }
+.fc-pay { display: grid; gap: 10px; margin-bottom: 20px; } .fc-pay label { display: flex; gap: 12px; align-items: flex-start; margin: 0; padding: 14px 16px; border: 1px solid #ddd; border-radius: 4px; cursor: pointer; } .fc-pay label:has(:checked) { border-color: var(--fc-primary); background: #fffaf0; }
+.fc-pay input { width: auto; margin: 6px 0 0; accent-color: var(--fc-primary); } .fc-pay span { font-size: 14px; } .fc-pay strong { display: block; color: #222; }
+.fc-bank { margin-bottom: 20px; padding: 16px; border: 1px solid #ddd; border-radius: 4px; } .fc-bank .fc-form-msg { margin-top: 0; } .fc-bank__in { display: flex; gap: 20px; justify-content: space-between; align-items: center; } .fc-bank dl { margin: 0; flex: 1; min-width: 0; }
+.fc-bank__row { margin-bottom: 8px; } .fc-bank dt { font-size: 13px; font-weight: 400; } .fc-bank dd { margin: 0; color: #222; font-weight: 500; overflow-wrap: anywhere; } .fc-bank dd button { margin-left: 8px; padding: 0; border: 0; background: none; color: #222; font-size: 13px; text-decoration: underline; }
+
+/* my account */
+.fc-acc { display: grid; grid-template-columns: 260px 1fr; gap: 40px; align-items: start; } .fc-acc section { min-width: 0; } .fc-acc .fc-form-msg { margin-top: 0; }
+.fc-acc__me { display: flex; gap: 12px; align-items: center; margin-bottom: 20px; font-size: 13px; overflow-wrap: anywhere; } .fc-acc__me > span { flex: none; width: 48px; height: 48px; border-radius: 50%; background: var(--fc-dark); color: #fff; font-size: 20px; line-height: 48px; text-align: center; } .fc-acc__me strong { display: block; color: #222; font-size: 16px; }
+.fc-acc nav button { display: block; width: 100%; padding: 12px 14px; border: 0; border-bottom: 1px solid #eee; border-radius: 0; background: none; color: #222; text-align: left; font-size: 15px; } .fc-acc nav [aria-current] { background: #f6f6f8; box-shadow: inset 3px 0 var(--fc-primary); font-weight: 500; }
+.fc-order { margin-bottom: 12px; padding: 0 16px; border: 1px solid #e5e5e5; border-radius: 4px; } .fc-order[open] { padding-bottom: 16px; } .fc-order summary { display: grid; grid-template-columns: 1fr auto 120px; gap: 16px; align-items: center; padding: 14px 0; cursor: pointer; list-style: none; } .fc-order summary > :last-child { text-align: right; }
+.fc-order summary strong { color: #222; } .fc-order small { display: block; font-size: 13px; } .fc-order em { margin-left: 8px; padding: 1px 7px; border-radius: 3px; background: #eee; color: #555; font-size: 11px; font-style: normal; }
+.fc-status { padding: 3px 10px; border-radius: 20px; background: #fff3d6; color: #7a5200; font-size: 13px; } .fc-status.is-delivered { background: #e2f5e9; color: #17683a; } .fc-status.is-cancelled { background: #fde8e8; color: #a11212; } .fc-status.is-out-for-delivery { background: #e3eefc; color: #1c4f91; }

@@ -11,7 +11,6 @@ import '@/styles/global.css';
 import '@/styles/responsive.css';
 import { CartDrawer } from '@/components/CartDrawer/CartDrawer';
 import { BackToTop, MobileToolbar, Overlay } from '@/components/Common/Floating';
-import { LoginDrawer } from '@/components/Common/LoginDrawer';
 import { TemplateClass } from '@/components/Common/TemplateClass';
 import { Footer } from '@/components/Footer/Footer';
 import { Header } from '@/components/Header/Header';
@@ -40,7 +39,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ShopProvider>
           <TemplateClass />
           <div id="nt_wrapper"><Header /><main id="nt_content">{children}</main><Footer /></div>
-          <MobileMenu /><CartDrawer /><SearchDrawer types={productTypes()} /><LoginDrawer /><Overlay />
+          <MobileMenu /><CartDrawer /><SearchDrawer types={productTypes()} /><Overlay />
           <ProductModals /><WhatsApp /><BackToTop /><MobileToolbar />
         </ShopProvider>
       </body>

@@ -1,0 +1,9 @@
+{
+  "profile": { "name": "Sample Customer", "phone": "0300 0000000", "email": "customer@example.com", "city": "Lahore", "address": "House 00, Street 0, Sample Town" },
+  "orders": [
+    { "number": "FC-1004", "date": "2026-12-18", "status": "Waiting for confirmation", "payment": "Bank transfer", "items": [{ "handle": "lukka-double-bed", "variant": "Double Bed Set", "qty": 1 }, { "handle": "ahern-end-table", "qty": 2 }] },
+    { "number": "FC-1003", "date": "2026-12-11", "status": "Out for delivery", "payment": "Cash on delivery", "items": [{ "handle": "amy-study-desk", "qty": 1 }, { "handle": "avera-office-chair", "qty": 1 }] },
+    { "number": "FC-1002", "date": "2026-11-20", "status": "Delivered", "payment": "Cash on delivery", "items": [{ "handle": "aero-bar-stool", "variant": "Black", "qty": 3 }] },
+    { "number": "FC-1001", "date": "2026-10-05", "status": "Cancelled", "payment": "Bank transfer", "items": [{ "handle": "casina-3-door-wardrobe", "qty": 1 }] }
+  ]
+}

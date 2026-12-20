@@ -10,6 +10,10 @@ export interface MegaItem extends NavLink { width: number; columns: (NavLink & {
 export interface MobileItem extends NavLink { children: (NavLink & { children: NavLink[] })[] }
 export interface CartLine { variantId: number; handle: string; title: string; variant: string; /** e.g. Color */ option: string; price: number; compare: number; image: string; qty: number }
 
+export interface Profile { name: string; phone: string; email: string; city: string; address: string }
+export interface OrderItem { handle: string; title: string; variant: string; image: string; price: number; qty: number }
+export interface Order { number: string; date: string; status: string; payment: string; items: OrderItem[]; sample?: boolean }
+
 export interface Facet { value: string; count: number }
 export interface ListQuery { sort: string; availability: string[]; types: string[]; min: number | null; max: number | null; page: number }
 export interface ListResult {

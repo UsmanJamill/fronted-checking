@@ -1,11 +1,11 @@
 'use client';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import type { CartLine, Product, Variant } from '@/lib/types';
+import type { CartLine, Order, Product, Profile, Variant } from '@/lib/types';
 
-export type Panel = 'cart' | 'search' | 'login' | 'menu' | null;
+export type Panel = 'cart' | 'search' | 'menu' | null;
 export type Modal = { kind: 'quickview' | 'quickshop' | 'ask'; handle: string; title?: string; /** cart line being edited */ replace?: number } | null;
-interface Saved { cart: CartLine[]; note: string; recent: string[] }
-const EMPTY: Saved = { cart: [], note: '', recent: [] };
+interface Saved { cart: CartLine[]; note: string; recent: string[]; orders: Order[]; /** null until the visitor saves their own details */ profile: Profile | null; signedOut: boolean }
+const EMPTY: Saved = { cart: [], note: '', recent: [], orders: [], profile: null, signedOut: false };
 const KEY = 'furniture-city';
 
 interface Shop extends Saved {
@@ -13,6 +13,7 @@ interface Shop extends Saved {
   open: (p: Panel) => void; setModal: (m: Modal) => void; notify: (text: string) => void;
   addToCart: (p: Product, v: Variant, qty?: number, replace?: number) => void; setQty: (variantId: number, qty: number) => void;
   setNote: (s: string) => void; viewed: (handle: string) => void;
+  saveOrder: (o: Order) => void; clearCart: () => void; setProfile: (p: Profile) => void; setSignedOut: (v: boolean) => void;
 }
 const Ctx = createContext<Shop | null>(null);
 export function useShop() { const c = useContext(Ctx); if (!c) throw new Error('useShop needs ShopProvider'); return c; }
@@ -59,9 +60,14 @@ export function ShopProvider({ children }: { children: ReactNode }) {
   const viewed = useCallback((h: string) => setS(o => (o.recent[0] === h ? o : { ...o, recent: [h, ...o.recent.filter(x => x !== h)].slice(0, 12) })), []);
   const setNote = useCallback((note: string) => setS(o => ({ ...o, note })), []);
 
+  const saveOrder = useCallback((order: Order) => setS(o => ({ ...o, orders: [order, ...o.orders.filter(x => x.number !== order.number)] })), []);
+  const clearCart = useCallback(() => setS(o => ({ ...o, cart: [], note: '' })), []);
+  const setProfile = useCallback((profile: Profile) => setS(o => ({ ...o, profile })), []);
+  const setSignedOut = useCallback((signedOut: boolean) => setS(o => ({ ...o, signedOut })), []);
+
   const value = useMemo<Shop>(() => ({
-    ...s, ready, panel, modal, notice, open: setPanel, setModal, notify: setNotice, addToCart, setQty, setNote, viewed,
+    ...s, ready, panel, modal, notice, open: setPanel, setModal, notify: setNotice, addToCart, setQty, setNote, viewed, saveOrder, clearCart, setProfile, setSignedOut,
     count: s.cart.reduce((n, l) => n + l.qty, 0), subtotal: s.cart.reduce((n, l) => n + l.qty * l.price, 0),
-  }), [s, ready, panel, modal, notice, addToCart, setQty, setNote, viewed]);
+  }), [s, ready, panel, modal, notice, addToCart, setQty, setNote, viewed, saveOrder, clearCart, setProfile, setSignedOut]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

@@ -22,7 +22,7 @@ export function Header() {
         <div className="col dn db_lg"><MegaMenu /></div>
         <div className="col-lg-auto col-md-4 col-3 tr col_group_btns"><div className="nt_action in_flex al_center cart_des_1">
           <a className="icon_search push_side cb chp" href="/search" aria-label="Search" onClick={panel('search')}><i className="iccl iccl-search" /></a>
-          <div className="my-account ts__05 pr dn db_md"><a className="cb chp db push_side" href="/account" aria-label="Account" onClick={panel('login')}><i className="iccl iccl-user" /></a></div>
+          <div className="my-account ts__05 pr dn db_md"><Link className="cb chp db" href="/account" aria-label="My account"><i className="iccl iccl-user" /></Link></div>
           <div className="icon_cart pr"><a className="push_side pr cb chp db" href="/cart" aria-label="Cart" onClick={panel('cart')}><i className="iccl iccl-cart pr"><span className="op__0 ts_op pa tcount jsccount bgb br__50 cw tc">{count}</span></i></a></div>
         </div></div>
       </div></div></div></div>

@@ -91,6 +91,7 @@ for (const h of ['home-furniture', 'about-us', 'terms-conditions', 'returns-poli
   pages['pages/' + h] = { title, docTitle: ent((d.match(/<title>([\s\S]*?)<\/title>/) || [, title])[1]).trim(), html: i > 0 && i < j ? cleanHtml(d.slice(i + 7, j)).replace(/(\s*<\/div>)+\s*$/, '') : '' };
 }
 for (const h of ['privacy-policy', 'refund-policy', 'terms-of-service', 'shipping-policy']) { const d = html('policies-' + h); const m = d.match(/<div class="rte">([\s\S]*?)<\/div>\s*<\/div>\s*(?:<\/div>|<footer)/); if (m) pages['policies/' + h] = { title: ent((d.match(/shopify-policy__title">\s*<h1>([^<]*)/) || [, h])[1]), docTitle: '', html: cleanHtml(m[1]) }; }
+pages['pages/faq'].html = pages['pages/faq'].html.replace(' and 50% down payment', ''); // no advance payment any more
 out('src/data/pages.json', pages);
 
 // theme stylesheets with local asset URLs

@@ -6,7 +6,7 @@
 - `/collections`: All collections
 - `/cart`: Cart
 - `/checkout`: Order summary (payment not connected)
-- `/account`: Login, register, recover password
+- `/account`: My account: orders and profile (sample data)
 - `/search?q=…`: Search results
 - `/pages/contact-us`: Contact
 - `/pages/home-furniture`: Privacy Policy

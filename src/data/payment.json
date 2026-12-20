@@ -1,0 +1,8 @@
+{
+  "sample": true,
+  "bank": "Sample Bank",
+  "accountName": "SAMPLE ACCOUNT NAME",
+  "accountNumber": "0000 0000 0000",
+  "iban": "PK00 DEMO 0000 0000 0000 0000",
+  "qr": "/assets/images/payment-qr.svg"
+}

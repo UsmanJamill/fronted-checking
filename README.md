@@ -17,13 +17,21 @@ For production: `npm run build`, then `npm run start`. Set `SITE_URL` (for examp
 
 | Path | What it holds |
 | --- | --- |
-| `src/app` | Pages and API routes |
+| `src/app/(shop)` | Website pages |
+| `src/app/(admin)` | Admin panel pages |
+| `src/app/api` | Product lists and search |
 | `src/components` | Header, Navigation, Hero, ProductCard, ProductGallery, CartDrawer, Search, Popup, Footer and so on |
 | `src/data` | Products, collections, menus, homepage and page text (JSON) |
 | `src/store` | Cart, recently viewed, orders and profile (saved in the visitor's browser) |
 | `src/styles` | `variables.css` holds the colours; `theme/` is the Kalles theme's CSS; `global.css` and `responsive.css` are ours |
 | `public/assets` | Original images, icons and fonts |
 | `reference` | Screenshots and measurements of the original, asset inventory, reports |
+
+## Admin panel
+
+Open `/admin` (any email and password works for now). It is a working sample: changes are kept in your browser and do not reach the website until a backend is added. Orders placed on the website in the same browser do show up there, with a popup.
+
+The code is in `src/admin`, with its own styles. Addresses are in `src/app/(admin)/admin`.
 
 ## Changing products
 

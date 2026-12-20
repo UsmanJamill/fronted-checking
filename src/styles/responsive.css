@@ -1,0 +1,8 @@
+@media (min-width: 768px) { .fc-notice { bottom: 30px; } }
+@media (max-width: 1024px) { .fc-zoom { display: none; } .fc-stick { bottom: 55px; } }
+@media (max-width: 767px) {
+  .fc-stick__pr, .fc-stick .sticky_atc_price { display: none; }
+  .fc-stick__act { width: 100%; } .fc-stick__act .single_add_to_cart_button { flex: 1; }
+  .fc-light__box { inset: 44px 0; } .fc-light__thumbs { display: none; }
+  .fc-ask { padding: 20px 15px; }
+}

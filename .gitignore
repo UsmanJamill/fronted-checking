@@ -1,0 +1,8 @@
+node_modules
+.next
+out
+next-env.d.ts
+*.tsbuildinfo
+*.log
+# Unprocessed page dumps (contain session-specific markup); everything the app needs is in src/data
+reference/raw/html

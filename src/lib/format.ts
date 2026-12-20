@@ -1,6 +1,5 @@
 import type { Product, Variant } from './types';
 
-export const FREE_SHIPPING = 100000;
 export const money = (n: number) => `PKR ${Math.round(n).toLocaleString('en-US')}`;
 
 /** Badge percentage. The original theme derives it from the product's first variant. */

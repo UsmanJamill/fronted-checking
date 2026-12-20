@@ -21,7 +21,8 @@ The FAQ page is identical in height at desktop, tablet and phone sizes. The cont
 - Menu columns adjust to the number of links left. The Dining menu has a new link to Dining Tables & Sets.
 - The "Office Chairs" icon opens Office Chairs; it used to open a removed collection.
 
-- Removed at the owner's request: newsletter, wishlist, compare, viewer counter, coupon box, shipping estimate, news page, HTML sitemap pages and Projects.
+- Removed at the owner's request: newsletter, wishlist, compare, viewer counter, coupon box, shipping estimate, the free shipping offer, news page, HTML sitemap pages and Projects.
+- Checkout is our own order form, sent by WhatsApp or email.
 
 ## Not reproduced, or different
 

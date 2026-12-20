@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { FREE_SHIPPING, money, thumb } from '@/lib/format';
+import { thumb } from '@/lib/format';
 import type { CartLine } from '@/lib/types';
 import { useShop } from '@/store/ShopProvider';
 import { PriceParts } from '../Common/Price';
@@ -32,19 +32,6 @@ export const Bin = () => <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24
 export const Pencil = () => <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke="currentColor" fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" /><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4z" /></svg>;
 
 export const lineImage = (l: CartLine) => thumb(l.image, 256);
-
-/** Free-shipping message and progress bar. */
-export function ShippingBar({ subtotal, animated = true }: { subtotal: number; animated?: boolean }) {
-  const pct = Math.min(100, (subtotal / FREE_SHIPPING) * 100);
-  return (
-    <>
-      {subtotal === 0 ? <div className="cart_thres_1">Free Shipping for all orders over <span className="cr fwm mn_thres_js">{money(FREE_SHIPPING)}</span></div>
-        : pct < 100 ? <div className="cart_thres_2">Almost there, add <span className="cr fwm mn_thres_js">{money(FREE_SHIPPING - subtotal)}</span> more to get <span className="cr fwm">FREE SHIPPING!</span></div>
-          : <div className="cart_thres_3"><span className="cr fwsb">Congratulations!</span> You&apos;ve got free shipping!</div>}
-      {animated && subtotal > 0 && <div className="cart_bar_w bgt4_svg21 pr"><span className={`pr db h__100${pct < 10 ? ' less_10' : ''}`} style={{ width: `${pct.toFixed(1)}%` }} /></div>}
-    </>
-  );
-}
 
 export function Agree({ id, value, onChange, className }: { id: string; value: boolean; onChange: (v: boolean) => void; className: string }) {
   return <p className={className}><input type="checkbox" id={id} className="js_agree_ck mr__5" checked={value} onChange={e => onChange(e.target.checked)} /><label htmlFor={id}>I agree with the <Link href="/pages/terms-conditions" target="_blank">terms and conditions</Link>. </label><svg className="dn scl_selected" viewBox="0 0 24 24"><path d="M9 20l-7-7 3-3 4 4L19 4l3 3z" /></svg></p>;

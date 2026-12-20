@@ -124,3 +124,5 @@ html.hside_opened { overflow: hidden; }
 .fc-light .fc-light__a { border-radius: 0; }
 .pp_qs .btn-atc, .pp_qs .variations_button, .pp_qs .single_add_to_cart_button, .pp_qs .shopify-payment-button { width: 100% !important; max-width: none; }
 .fc-notice { width: max-content; max-width: 90vw; }
+.fc-field { margin-bottom: 15px; } .fc-field label { display: block; margin-bottom: 5px; color: #222; } .fc-field input, .fc-field textarea { width: 100%; } .fc-field [aria-invalid='true'] { border-color: #ec0101; }
+.fc-field__error { display: block; margin-top: 4px; color: #ec0101; font-size: 13px; } .fc-field .required { color: #ec0101; }

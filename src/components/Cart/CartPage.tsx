@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { money } from '@/lib/format';
 import { useShop } from '@/store/ShopProvider';
 import { PriceParts } from '../Common/Price';
-import { Agree, Bin, lineImage, Pencil, Quantity, ShippingBar } from './CartParts';
+import { Agree, Bin, lineImage, Pencil, Quantity } from './CartParts';
 
 export function CartPage() {
   const { cart, subtotal, note, setNote, setQty, setModal, notify, ready } = useShop(), router = useRouter();
@@ -14,7 +14,7 @@ export function CartPage() {
   if (!cart.length) return (
     <div className="shopify-section cart_page_section container mt__60 id_main_cart"><div className="empty_cart_page tc"><i className="las la-shopping-bag pr mb__30 fs__90" /><h4 className="cart_page_heading mg__0 mb__20 tu fs__30">Your cart is empty.</h4>
       <div className="cart_page_txt">Before proceed to checkout you must add some products to your shopping cart.<br /> You will find a lot of interesting products on our &quot;Shop&quot; page.</div><div className="mt__30" />
-      <p className="mb__15"><Link className="button button_primary tu" href="/collections/all">Return To Shop</Link></p><div className="cart_threshold"><ShippingBar subtotal={0} /></div></div></div>
+      <p className="mb__15"><Link className="button button_primary tu" href="/collections/all">Return To Shop</Link></p></div></div>
   );
   return (
     <div className="shopify-section cart_page_section container mt__60 id_main_cart"><form className="frm_cart_ajax_true frm_cart_page nt_js_cart pr oh" onSubmit={e => { e.preventDefault(); if (!agree) return notify('You must agree with the terms and conditions to check out.'); router.push('/checkout'); }}>
@@ -30,8 +30,7 @@ export function CartPage() {
         </div></div>); })}</div>
       <div className="cart__footer mt__60 mb__80"><div className="row">
         <div className="col-12 col-md-6 cart_actions tl_md tc order-md-2 order-2 mb__50"><label htmlFor="cart-note" className="cart-note__label dib cd mb__10">{note ? 'Edit' : 'Add'} Order Note</label><textarea id="cart-note" className="cart-note__input" placeholder="How can we help you?" value={note} onChange={e => setNote(e.target.value)} /></div>
-        <div className="col-12 tr_md tc order-md-4 order-4 col-md-6"><div className="fs__14 cd"><ShippingBar subtotal={subtotal} /></div>
-          <div className="total row in_flex fl_between al_center cd fs__18 tu"><div className="col-auto"><strong>Subtotal:</strong></div><div className="col-auto tr fs__20 fwm"><div className="cart_tot_price">{money(subtotal)}</div></div></div><div className="clearfix" />
+        <div className="col-12 tr_md tc order-md-4 order-4 col-md-6"><div className="total row in_flex fl_between al_center cd fs__18 tu"><div className="col-auto"><strong>Subtotal:</strong></div><div className="col-auto tr fs__20 fwm"><div className="cart_tot_price">{money(subtotal)}</div></div></div><div className="clearfix" />
           <p className="db txt_tax_ship mb__5">Delivery is charged separately.</p><Agree id="cart_agree_page" value={agree} onChange={setAgree} className="pr dib mb__5 t4s_agree_wrap" /><div className="clearfix" />
           <button type="submit" className="btn_checkout button button_primary tu mt__10 mb__10 w__100">Check Out</button></div>
       </div></div></form></div>

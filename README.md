@@ -33,7 +33,7 @@ Edit `src/data/products/products.json` (prices, titles, stock, images) and `deta
 
 ## What needs a real backend
 
-- **Checkout and payment.** `/checkout` says it is not connected, and offers to send the order by WhatsApp or email.
+- **Orders and payment.** The order form at `/checkout` checks the customer's details, then opens WhatsApp or their email app with the order written out. The customer still has to press Send. Orders are not saved on the site, and no payment is taken.
 - **Customer accounts.** The forms validate, then say nothing was sent.
 - **Contact and product questions.** These open the visitor's own email app.
 - **Shipping rates and live stock.** Delivery is arranged with the customer.

@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { money } from '@/lib/format';
 import { useShop } from '@/store/ShopProvider';
 import { Upsell } from './Upsell';
-import { Agree, MiniLine, ShippingBar } from '../Cart/CartParts';
+import { Agree, MiniLine } from '../Cart/CartParts';
 
 export function CartDrawer() {
   const { panel, open, cart, subtotal, note, setNote, notify } = useShop(), on = panel === 'cart', router = useRouter();
@@ -17,7 +17,6 @@ export function CartDrawer() {
     <div id="shopify-section-cart_widget" className="shopify-section"><div id="nt_cart_canvas" className={`nt_fk_canvas${on ? ' act_opened' : ''}`} aria-hidden={!on} inert={!on}>
       <form className={`nt_mini_cart nt_js_cart flex column h__100 btns_cart_1${editing ? ' ld_cart_tls' : ''}`} onSubmit={e => { e.preventDefault(); if (!agree) return notify('You must agree with the terms and conditions to check out.'); open(null); router.push('/checkout'); }}>
         <div className="mini_cart_header flex fl_between al_center"><div className="h3 widget-title tu fs__16 mg__0">Shopping cart</div><i className="close_pp pegk pe-7s-close ts__03 cd" role="button" aria-label="Close cart" onClick={() => open(null)} /></div>
-        <div className="cart_threshold cart_thres_js"><ShippingBar subtotal={subtotal} /></div>
         <div className="mini_cart_wrap">
           <div className="mini_cart_content fixcl-scroll"><div className="fixcl-scroll-content">
             {!cart.length ? <div className="empty tc mt__40"><i className="las la-shopping-bag pr mb__10" /><p>Your cart is empty.</p><p className="return-to-shop mb__15"><Link className="button button_primary tu" href="/collections/all" onClick={() => open(null)}><span className="truncate">Return To Shop</span></Link></p></div> : <>

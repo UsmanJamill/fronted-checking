@@ -2,12 +2,12 @@ import home from '@/data/home.json';
 import { thumb } from '@/lib/format';
 import { SmartLink } from '../Common/SmartLink';
 
-const PROMISES = [['car', 'Free Delivery in LHR Over 100k', 'Free Delivery on all online orders above PKR 100,000.'], ['help2', 'SUPPORT 24/7', 'Contact us 24 hours a day, 7 days a week'], ['refresh', '7 DAYS RETURN', 'Simply return it within 7 days for an exchange.'], ['door-lock', '100% PAYMENT SECURE', 'We ensure 100% secure payment.']];
+const PROMISES = [['help2', 'SUPPORT 24/7', 'Contact us 24 hours a day, 7 days a week'], ['refresh', '7 DAYS RETURN', 'Simply return it within 7 days for an exchange.'], ['door-lock', '100% PAYMENT SECURE', 'We ensure 100% secure payment.']];
 
 export function Promises() {
   return (
     <div className="shopify-section nt_section type_shipping"><div className="container fc-promises"><div className="row fl_nowrap fl_wrap_md oah use_border_false">
-      {PROMISES.map(([icon, title, text]) => <div key={title} className="col-9 col-md-6 col-lg-3 mb__25"><div className="nt_shipping nt_icon_deafult tl row no-gutters al_center_"><div className="col-auto icon medium csi"><i className={`pegk pe-7s-${icon}`} /></div><div className="col content"><h3 className="title cd fs__14 mg__0 mb__5">{title}</h3><p className="mg__0">{text}</p></div></div></div>)}
+      {PROMISES.map(([icon, title, text]) => <div key={title} className="col-9 col-md-4 mb__25"><div className="nt_shipping nt_icon_deafult tl row no-gutters al_center_"><div className="col-auto icon medium csi"><i className={`pegk pe-7s-${icon}`} /></div><div className="col content"><h3 className="title cd fs__14 mg__0 mb__5">{title}</h3><p className="mg__0">{text}</p></div></div></div>)}
     </div></div></div>
   );
 }

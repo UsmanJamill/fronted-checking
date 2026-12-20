@@ -1,24 +1,31 @@
 {
-  "hero": {
-    "image": "/assets/images/sectional_sofa.png",
-    "pins": [
-      {
-        "collection": "l-shaped-sofa-sets",
-        "left": 55,
-        "top": 55
-      },
-      {
-        "collection": "bookshelves",
-        "left": 84,
-        "top": 37
-      },
-      {
-        "collection": "side-end-tables",
-        "left": 9,
-        "top": 72
-      }
-    ]
-  },
+  "slides": [
+    {
+      "desktop": "/assets/banners/Up_to_40_OFF.jpg",
+      "mobile": "/assets/banners/Up_to_40_OFF_750_x_1100_px.jpg",
+      "href": "/collections/all"
+    },
+    {
+      "desktop": "/assets/banners/Artboard-1-copy.jpg",
+      "mobile": "/assets/banners/Artboard-mobile-1.jpg",
+      "href": "/collections/all"
+    },
+    {
+      "desktop": "/assets/banners/3_1.jpg",
+      "mobile": "/assets/banners/4_1.jpg",
+      "href": "/collections/all"
+    },
+    {
+      "desktop": "/assets/banners/Web_banner_2.png",
+      "mobile": "/assets/banners/Web_banner_2_Mobile_Size.png",
+      "href": "/collections/all"
+    },
+    {
+      "desktop": "/assets/banners/Web_banner_1.png",
+      "mobile": "/assets/banners/Web_banner_1_Mobile_Size.png",
+      "href": "/collections/sofas"
+    }
+  ],
   "categories": [
     {
       "collection": "sofas",
@@ -30,7 +37,7 @@
     },
     {
       "collection": "double-beds",
-      "product": "kizer-double-bed"
+      "product": "lukka-double-bed"
     },
     {
       "collection": "wardrobes",
@@ -61,7 +68,7 @@
       "product": "aero-bar-stool"
     }
   ],
-  "tabs": [
+  "sections": [
     {
       "title": "Featured Products",
       "newest": false,
@@ -69,7 +76,11 @@
         "affleck-corner-sofa",
         "bryken-dining-table",
         "casina-3-door-wardrobe",
-        "s-20"
+        "s-20",
+        "study-desk-ct-32",
+        "axess-bookshelf",
+        "andel-office-chair",
+        "st-636-blk"
       ]
     },
     {
@@ -82,9 +93,13 @@
       "newest": false,
       "products": [
         "misa-2-seater-sofa",
-        "amy-study-desk",
         "ahern-end-table",
-        "b-701"
+        "b-701",
+        "l",
+        "ct-1706",
+        "gs-57",
+        "bradt-dining-table",
+        "alviso-kitchen-rack"
       ]
     }
   ]

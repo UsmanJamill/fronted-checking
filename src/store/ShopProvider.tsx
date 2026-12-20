@@ -2,8 +2,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { CartLine, Order, Product, Profile, Variant } from '@/lib/types';
 
-export type Panel = 'cart' | 'menu' | null;
-export type Modal = { kind: 'quickview' | 'ask'; handle: string; title?: string; /** cart line being edited */ replace?: number } | null;
+export type Panel = 'cart' | 'search' | 'menu' | null;
+export type Modal = { kind: 'quickview' | 'quickshop' | 'ask'; handle: string; title?: string; /** cart line being edited */ replace?: number } | null;
 interface Saved { cart: CartLine[]; note: string; recent: string[]; orders: Order[]; /** null until the visitor saves their own details */ profile: Profile | null; signedOut: boolean }
 const EMPTY: Saved = { cart: [], note: '', recent: [], orders: [], profile: null, signedOut: false };
 const KEY = 'furniture-city';
@@ -36,7 +36,8 @@ export function ShopProvider({ children }: { children: ReactNode }) {
   useEffect(() => { if (ready) localStorage.setItem(KEY, JSON.stringify(s)); }, [s, ready]);
 
   useEffect(() => {
-    document.documentElement.classList.toggle('no-scroll', !!panel);
+    document.documentElement.classList.toggle('hside_opened', !!panel);
+    document.body.classList.toggle('pside_opened', !!panel);
     if (!panel) return;
     const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setPanel(null); };
     window.addEventListener('keydown', esc);

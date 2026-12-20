@@ -1,43 +1,57 @@
 'use client';
-import { Minus, Pencil, Plus, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { money, thumb } from '@/lib/format';
+import { thumb } from '@/lib/format';
 import type { CartLine } from '@/lib/types';
 import { useShop } from '@/store/ShopProvider';
 import { PriceParts } from '../Common/Price';
 
 const MAX_QTY = 50;
 
-export function Quantity({ value, onChange, label = 'Quantity' }: { value: number; onChange: (n: number) => void; label?: string }) {
+export function Quantity({ value, onChange, removable = false, label = 'Quantity' }: { value: number; onChange: (n: number) => void; removable?: boolean; label?: string }) {
   const [text, setText] = useState(String(value));
   useEffect(() => setText(String(value)), [value]);
-  const set = (n: number) => onChange(Math.min(MAX_QTY, Math.max(1, n)));
-  const commit = () => { const n = parseInt(text, 10); if (Number.isFinite(n)) set(n); setText(String(Number.isFinite(n) ? Math.min(MAX_QTY, Math.max(1, n)) : value)); };
+  const set = (n: number) => onChange(Math.min(MAX_QTY, Math.max(removable ? 0 : 1, n)));
+  const commit = () => { const n = parseInt(text, 10); if (Number.isFinite(n)) { set(n); if (n === value) setText(String(value)); } else setText(String(value)); };
   return (
-    <div className="qty"><button type="button" aria-label="Decrease quantity" disabled={value <= 1} onClick={() => set(value - 1)}><Minus size={16} /></button>
-      <input type="number" aria-label={label} min={1} max={MAX_QTY} inputMode="numeric" value={text} onChange={e => setText(e.target.value)} onBlur={commit} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); commit(); } }} />
-      <button type="button" aria-label="Increase quantity" disabled={value >= MAX_QTY} onClick={() => set(value + 1)}><Plus size={16} /></button></div>
+    <>
+      <input type="number" aria-label={label} className="input-text qty text tc" min={removable ? 0 : 1} max={MAX_QTY} inputMode="numeric" value={text}
+        onChange={e => { setText(e.target.value); if (!removable) { const n = parseInt(e.target.value, 10); if (n >= 1 && n <= MAX_QTY) onChange(n); } }} onBlur={commit} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); commit(); } }} />
+      <div className="qty tc fs__14">
+        <button type="button" aria-label="Increase quantity" className="plus db cb pa pd__0 pr__15 tr r__0" onClick={() => set(value + 1)}><i className="facl facl-plus" /></button>
+        <button type="button" aria-label={removable && value === 1 ? 'Remove item' : 'Decrease quantity'} className={`minus db cb pa pd__0 pl__15 tl l__0${removable && value === 1 ? ' qty_1' : ''}`} onClick={() => set(value - 1)}>
+          {removable && value === 1 ? <Bin /> : <i className="facl facl-minus" />}
+        </button>
+      </div>
+    </>
   );
 }
 
-export function Agree({ id, value, onChange }: { id: string; value: boolean; onChange: (v: boolean) => void }) {
-  return <div className="check"><input type="checkbox" id={id} checked={value} onChange={e => onChange(e.target.checked)} /><label htmlFor={id}>I agree with the <Link href="/pages/terms-conditions" target="_blank">terms and conditions</Link></label></div>;
+export const Bin = () => <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke="currentColor" fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden><polyline points="3 6 5 6 21 6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /><line x1="10" y1="11" x2="10" y2="17" /><line x1="14" y1="11" x2="14" y2="17" /></svg>;
+
+export const Pencil = () => <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke="currentColor" fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" /><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4z" /></svg>;
+
+export const lineImage = (l: CartLine) => thumb(l.image, 256);
+
+export function Agree({ id, value, onChange, className }: { id: string; value: boolean; onChange: (v: boolean) => void; className: string }) {
+  return <p className={className}><input type="checkbox" id={id} className="js_agree_ck mr__5" checked={value} onChange={e => onChange(e.target.checked)} /><label htmlFor={id}>I agree with the <Link href="/pages/terms-conditions" target="_blank">terms and conditions</Link>. </label><svg className="dn scl_selected" viewBox="0 0 24 24"><path d="M9 20l-7-7 3-3 4 4L19 4l3 3z" /></svg></p>;
 }
 
-/** One cart line, in the drawer and on the cart page. */
-export function Line({ line: l }: { line: CartLine }) {
-  const { setQty, open, setModal } = useShop(), href = `/products/${l.handle}`, close = () => open(null);
+/** Drawer line. */
+export function MiniLine({ line }: { line: CartLine }) {
+  const { setQty, open, setModal } = useShop(), href = `/products/${line.handle}`, close = () => open(null);
   return (
-    <li className="line"><Link href={href} prefetch={false} onClick={close} className="line__img"><img src={thumb(l.image, 256)} alt="" width={88} height={88} /></Link>
-      <div className="line__body"><Link href={href} prefetch={false} onClick={close}>{l.title}</Link>{l.variant && <small className="muted">{l.option}: {l.variant}</small>}<PriceParts price={l.price} compare={l.compare} />
-        <div className="line__act"><Quantity value={l.qty} label={`Quantity of ${l.title}`} onChange={n => setQty(l.variantId, n)} />
-          {l.variant && <button type="button" className="iconbtn" aria-label={`Change options for ${l.title}`} onClick={() => setModal({ kind: 'quickview', handle: l.handle, replace: l.variantId })}><Pencil size={18} /></button>}
-          <button type="button" className="iconbtn" aria-label={`Remove ${l.title}`} onClick={() => setQty(l.variantId, 0)}><Trash2 size={18} /></button></div></div>
-      <strong className="line__sum">{money(l.price * l.qty)}</strong></li>
+    <div className="mini_cart_item js_cart_item flex al_center pr oh">
+      <Link href={href} prefetch={false} onClick={close} className="mini_cart_img"><img className="w__100" src={lineImage(line)} alt={line.title} /></Link>
+      <div className="mini_cart_info">
+        <Link href={href} prefetch={false} onClick={close} className="mini_cart_title truncate">{line.title}</Link>
+        <div className="mini_cart_meta">{line.variant && <p className="cart_meta_variant">{line.variant}</p>}<div className="cart_meta_price price"><div className="cart_price"><PriceParts price={line.price} compare={line.compare} /></div></div></div>
+        <div className="mini_cart_actions">
+          <div className="quantity pr mr__10 qty__true"><Quantity value={line.qty} removable label={`Quantity of ${line.title}`} onChange={n => setQty(line.variantId, n)} /></div>
+          <a href="#" role="button" className="cart_ac_edit ttip_nt tooltip_top_right" onClick={e => { e.preventDefault(); setModal({ kind: 'quickshop', handle: line.handle, replace: line.variantId }); }}><span className="tt_txt">Edit this item</span><Pencil /></a>
+          <a href="#" role="button" className="cart_ac_remove js_cart_rem ttip_nt tooltip_top_right" onClick={e => { e.preventDefault(); setQty(line.variantId, 0); }}><span className="tt_txt">Remove this item</span><Bin /></a>
+        </div>
+      </div>
+    </div>
   );
-}
-
-export function EmptyCart({ onGo }: { onGo?: () => void }) {
-  return <div className="empty"><h2>Your cart is empty</h2><p>Add something you like and it will show up here.</p><Link className="btn" href="/collections/all" onClick={onGo}>Shop all furniture</Link></div>;
 }

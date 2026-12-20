@@ -1,9 +1,8 @@
-import { Categories, Hero, HowToOrder, Visit } from '@/components/Home/Sections';
-import { TabCollection } from '@/components/Home/TabCollection';
+import { Hero } from '@/components/Hero/Hero';
+import { Categories, ProductSection } from '@/components/Home/Sections';
 import home from '@/data/home.json';
 import { getProduct, newest } from '@/lib/catalog';
 
 export default function Home() {
-  const tabs = home.tabs.map(t => ({ title: t.title, products: t.newest ? newest(4) : t.products.flatMap(h => getProduct(h as string) ?? []) }));
-  return <><Hero /><Categories /><TabCollection tabs={tabs} /><HowToOrder /><Visit /></>;
+  return <><Hero /><Categories />{home.sections.map(s => <ProductSection key={s.title} title={s.title} products={s.newest ? newest(8) : s.products.flatMap(h => getProduct(h as string) ?? [])} />)}</>;
 }

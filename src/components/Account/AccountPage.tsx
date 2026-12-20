@@ -1,11 +1,9 @@
 'use client';
-import { ChevronDown } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { money } from '@/lib/format';
 import { orderTotal } from '@/lib/order';
 import type { Order, Profile } from '@/lib/types';
 import { useShop } from '@/store/ShopProvider';
-import { Field } from '../Common/Field';
 import { GoogleLogin } from './GoogleLogin';
 import { OrderLines } from './OrderLines';
 
@@ -17,15 +15,17 @@ const day = (iso: string) => { const [y, m, d] = iso.split('-'); return `${+d} $
 export function AccountPage({ sampleOrders, sampleProfile }: { sampleOrders: Order[]; sampleProfile: Profile }) {
   const { ready, orders, profile, signedOut, setSignedOut } = useShop();
   const [tab, setTab] = useState<Tab>('orders');
-  if (!ready) return <div className="spinner" />;
+  if (!ready) return <div className="lds_bginfinity pr" />;
   if (signedOut) return <GoogleLogin onSample={() => setSignedOut(false)} />;
   const me = profile ?? sampleProfile, list = [...orders, ...sampleOrders];
   return (
-    <div className="acc">
-      <aside><div className="acc__me"><span aria-hidden>{me.name.trim().charAt(0).toUpperCase() || '?'}</span><div><strong>{me.name}</strong>{me.email}</div></div>
+    <div className="fc-acc">
+      <aside><div className="fc-acc__me"><span aria-hidden>{me.name.trim().charAt(0).toUpperCase() || '?'}</span><div><strong>{me.name}</strong>{me.email}</div></div>
         <nav aria-label="Account">{(['orders', 'profile'] as const).map(t => <button key={t} type="button" aria-current={tab === t ? 'page' : undefined} onClick={() => setTab(t)}>{t === 'orders' ? `My orders (${list.length})` : 'Profile'}</button>)}<button type="button" onClick={() => setSignedOut(true)}>Log out</button></nav></aside>
-      <section><p className="msg">This is a sample account. Customer login is not connected yet, so your own orders and details are only saved in this browser.</p>
-        {tab === 'orders' ? <><h2>My orders</h2>{list.map(o => <OrderCard key={o.number} order={o} />)}</> : <ProfileForm me={me} />}</section>
+      <section>
+        <p className="fc-form-msg">This is a sample account. Customer login is not connected yet, so your own orders and details are only saved in this browser.</p>
+        {tab === 'orders' ? <><h3>My orders</h3>{list.map(o => <OrderCard key={o.number} order={o} />)}</> : <ProfileForm me={me} />}
+      </section>
     </div>
   );
 }
@@ -33,8 +33,12 @@ export function AccountPage({ sampleOrders, sampleProfile }: { sampleOrders: Ord
 function OrderCard({ order: o }: { order: Order }) {
   const count = o.items.reduce((n, i) => n + i.qty, 0);
   return (
-    <details className="order"><summary><span><strong>{o.number}</strong>{o.sample && <em>Sample</em>}<small className="muted">{day(o.date)}, {count} {count === 1 ? 'item' : 'items'}</small></span><span className={`status is-${o.status.toLowerCase().replace(/\W+/g, '-')}`}>{o.status}</span><strong>{money(orderTotal(o))}</strong><ChevronDown size={20} aria-hidden /></summary>
-      <OrderLines items={o.items} /><p className="muted">Payment: {o.payment}</p></details>
+    <details className="fc-order"><summary>
+        <span><strong>{o.number}</strong>{o.sample && <em>Sample</em>}<small>{day(o.date)} · {count} {count === 1 ? 'item' : 'items'}</small></span>
+        <span className={`fc-status is-${o.status.toLowerCase().replace(/\W+/g, '-')}`}>{o.status}</span><span className="cd fwm">{money(orderTotal(o))}</span></summary>
+      <OrderLines items={o.items} />
+      <p className="mt__15 mg__0">Payment: {o.payment}.</p>
+    </details>
   );
 }
 
@@ -47,7 +51,8 @@ function ProfileForm({ me }: { me: Profile }) {
     setProfile({ name: get('name'), phone: get('phone'), email: get('email'), city: get('city'), address: get('address') }); notify('Profile saved');
   };
   return (
-    <form onSubmit={save}><h2>Profile</h2><div className="fields">{FIELDS.map(([k, label, type, auto]) => <Field key={k} id={`profile-${k}`} name={k} label={label} type={type} autoComplete={auto} defaultValue={me[k]} required={k !== 'email'} />)}</div>
-      <button type="submit" className="btn">Save profile</button><p className="muted">Saved details are filled in for you at checkout.</p></form>
+    <form onSubmit={save}><h3>Profile</h3>
+      {FIELDS.map(([k, label, type, auto]) => <p key={k} className="fc-field"><label htmlFor={`profile-${k}`}>{label}</label><input id={`profile-${k}`} name={k} type={type} autoComplete={auto} defaultValue={me[k]} required={k !== 'email'} /></p>)}
+      <button type="submit" className="button button_primary">Save profile</button><p className="mt__15">Saved details are filled in for you at checkout.</p></form>
   );
 }

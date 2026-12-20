@@ -6,7 +6,8 @@ export interface Product {
 }
 export interface Collection { handle: string; title: string; description: string; image: string | null; cover: string | null; products: number[] }
 export interface NavLink { href: string; title: string }
-export interface NavGroup { title: string; links: NavLink[] }
+export interface MegaItem extends NavLink { width: number; columns: (NavLink & { col: string; links: NavLink[] })[] }
+export interface MobileItem extends NavLink { children: (NavLink & { children: NavLink[] })[] }
 export interface CartLine { variantId: number; handle: string; title: string; variant: string; /** e.g. Color */ option: string; price: number; compare: number; image: string; qty: number }
 
 export interface Profile { name: string; phone: string; email: string; city: string; address: string }

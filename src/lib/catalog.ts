@@ -14,7 +14,7 @@ export const PAGE_SIZE = 12;
 export const allProducts = () => all;
 export const getProduct = (handle: string) => byHandle.get(handle);
 export const newest = (n: number) => [...all].sort((a, b) => b.created.localeCompare(a.created)).slice(0, n);
-export const getDescription = (handle: string) => ((details as Record<string, string>)[handle] ?? '').replace(/<p>(?:\s|&nbsp;|<br\s*\/?>|<\/?span>)*<\/p>/g, ''); // without empty lines
+export const getDescription = (handle: string) => (details as Record<string, string>)[handle] ?? '';
 export const allCollections = () => cols;
 export const getCollection = (handle: string) => colByHandle.get(handle);
 export const collectionProducts = (c: Collection) => c.products.map(i => all[i]);

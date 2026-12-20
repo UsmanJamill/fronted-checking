@@ -1,0 +1,3 @@
+/* The store's colours. Change these values to re-colour the whole site. */
+:root { --fc-primary: #123c35; --fc-primary-dark: #0b2a25; --fc-tint: #eaf1ee; --fc-accent: #ff781f; --fc-on-accent: #1d1207; --fc-heading: #222; --fc-text: #5f6d68; --fc-line: rgba(129, 129, 129, .2); --fc-slide: 33.333%; }
+@media (max-width: 767px) { :root { --fc-slide: 146.667%; } }

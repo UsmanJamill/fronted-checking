@@ -6,10 +6,7 @@ import { money } from '@/lib/format';
 import { orderLink } from '@/lib/order';
 import type { Order } from '@/lib/types';
 import { useShop } from '@/store/ShopProvider';
-import { OrderLines } from '../Account/OrderLines';
-import { Field } from '../Common/Field';
-import { WhatsAppIcon } from '../Common/Icons';
-import { EmptyCart } from './CartParts';
+import { lineImage } from './CartParts';
 
 type Field = 'name' | 'phone' | 'email' | 'city' | 'address';
 const FIELDS: { name: Field; label: string; type: string; auto: string; required: boolean }[] = [
@@ -33,8 +30,8 @@ export function Checkout() {
   const { cart, subtotal, note, setNote, ready, profile, saveOrder, clearCart } = useShop(), router = useRouter();
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
   const [method, setMethod] = useState<'cod' | 'bank'>('cod'), [leaving, setLeaving] = useState(false);
-  if (!ready || leaving) return <div className="spinner" />;
-  if (!cart.length) return <EmptyCart />;
+  if (!ready || leaving) return <div className="lds_bginfinity pr" />;
+  if (!cart.length) return <div className="tc"><p>Your cart is empty.</p><Link className="button button_primary tu" href="/collections/all">Return To Shop</Link></div>;
 
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -56,16 +53,26 @@ export function Checkout() {
   };
 
   return (
-    <form className="split" noValidate onSubmit={submit}>
-      <div><h2>Your details</h2><div className="fields">
-          {FIELDS.map(f => <Field key={f.name} id={`order-${f.name}`} name={f.name} label={f.label} type={f.type} autoComplete={f.auto} required={f.required} defaultValue={profile?.[f.name] ?? ''} error={errors[f.name]} onChange={() => errors[f.name] && setErrors({ ...errors, [f.name]: '' })} />)}
-          <div className="field"><label htmlFor="order-note">Order note (optional)</label><textarea id="order-note" rows={3} placeholder="Size, colour or other details" value={note} onChange={e => setNote(e.target.value)} /></div></div>
-        <h2>Payment</h2><div className="pay" role="radiogroup" aria-label="Payment method">
-          <label><input type="radio" name="payment" checked={method === 'cod'} onChange={() => setMethod('cod')} /><span><strong>Cash on delivery</strong>Pay when your order arrives.</span></label>
-          <label><input type="radio" name="payment" checked={method === 'bank'} onChange={() => setMethod('bank')} /><span><strong>Bank transfer or QR code</strong>You will see the account details and QR code after ordering.</span></label></div></div>
-      <aside className="box"><h2>Your order</h2><OrderLines items={cart} /><p className="sum"><span>Total</span><strong>{money(subtotal)}</strong></p>
-        <button type="submit" value="whatsapp" className="btn is-wa"><WhatsAppIcon />Order on WhatsApp</button><button type="submit" value="email" className="btn is-line">Order by email</button>
-        <p className="muted">We will call you to confirm the order. You can also call <a href="tel:+923099911144">0309-9911144</a>.</p><Link href="/cart">Back to cart</Link></aside>
+    <form className="fc-checkout" noValidate onSubmit={submit}>
+      <h3>Your details</h3>
+      {FIELDS.map(f => { const id = `order-${f.name}`, bad = errors[f.name]; return (
+        <p key={f.name} className="fc-field"><label htmlFor={id}>{f.label}{f.required && <span className="required"> *</span>}</label>
+          <input id={id} name={f.name} type={f.type} autoComplete={f.auto} defaultValue={profile?.[f.name] ?? ''} required={f.required} aria-invalid={!!bad} aria-describedby={bad ? `${id}-error` : undefined} onChange={() => bad && setErrors({ ...errors, [f.name]: '' })} />
+          {bad && <span id={`${id}-error`} className="fc-field__error" role="alert">{bad}</span>}</p>
+      ); })}
+      <p className="fc-field"><label htmlFor="order-note">Order note (optional)</label><textarea id="order-note" rows={3} placeholder="Size, colour or other details" value={note} onChange={e => setNote(e.target.value)} /></p>
+      <h3>Your order</h3>
+      {cart.map(l => <div key={l.variantId} className="fc-checkout__line flex al_center"><img src={lineImage(l)} alt="" width={64} height={64} /><div className="fc-checkout__name"><Link className="cd chp" href={`/products/${l.handle}`}>{l.title}</Link>{l.variant && <div>{l.variant}</div>}<div>Quantity: {l.qty}</div></div><div className="cd fwm">{money(l.price * l.qty)}</div></div>)}
+      <div className="fc-checkout__total flex fl_between cd fwm fs__18"><span>Total</span><span>{money(subtotal)}</span></div>
+      <h3>Payment</h3>
+      <div className="fc-pay" role="radiogroup" aria-label="Payment method">
+        <label><input type="radio" name="payment" checked={method === 'cod'} onChange={() => setMethod('cod')} /><span><strong>Cash on delivery</strong>Pay when your order arrives.</span></label>
+        <label><input type="radio" name="payment" checked={method === 'bank'} onChange={() => setMethod('bank')} /><span><strong>Bank transfer or QR code</strong>You will see the account details and QR code after ordering.</span></label>
+      </div>
+      <p>We will call you to confirm the order.</p>
+      <button type="submit" value="whatsapp" className="button button_primary w__100 tc mb__10">Order on WhatsApp</button>
+      <button type="submit" value="email" className="button w__100 tc mb__10">Order by email</button>
+      <p className="tc">or call <a href="tel:+923099911144">0309-9911144</a> · <Link href="/cart">Back to cart</Link></p>
     </form>
   );
 }

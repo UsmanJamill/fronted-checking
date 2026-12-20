@@ -86,9 +86,9 @@ out('src/data/home.json', { slides, brands: shownBrands, tabs, pins });
 
 // content pages + policies
 const pages = {};
-for (const h of ['home-furniture', 'about-us', 'terms-conditions', 'returns-policy-detail', 'client-list', 'faq', 'projects']) {
+for (const h of ['home-furniture', 'about-us', 'terms-conditions', 'returns-policy-detail', 'client-list', 'faq']) {
   const d = html('pages-' + h), title = ent((d.match(/<h1 class="mb__5 cw"[^>]*>([^<]*)/) || [, h])[1]); const i = d.indexOf('rtet4">', d.indexOf('__main"')); const j = d.indexOf('<footer id="nt_footer"');
-  pages['pages/' + h] = { title, docTitle: ent((d.match(/<title>([\s\S]*?)<\/title>/) || [, title])[1]).trim(), html: i > 0 && h !== 'projects' && i < j ? cleanHtml(d.slice(i + 7, j)).replace(/(\s*<\/div>)+\s*$/, '') : '' };
+  pages['pages/' + h] = { title, docTitle: ent((d.match(/<title>([\s\S]*?)<\/title>/) || [, title])[1]).trim(), html: i > 0 && i < j ? cleanHtml(d.slice(i + 7, j)).replace(/(\s*<\/div>)+\s*$/, '') : '' };
 }
 for (const h of ['privacy-policy', 'refund-policy', 'terms-of-service', 'shipping-policy']) { const d = html('policies-' + h); const m = d.match(/<div class="rte">([\s\S]*?)<\/div>\s*<\/div>\s*(?:<\/div>|<footer)/); if (m) pages['policies/' + h] = { title: ent((d.match(/shopify-policy__title">\s*<h1>([^<]*)/) || [, h])[1]), docTitle: '', html: cleanHtml(m[1]) }; }
 out('src/data/pages.json', pages);

@@ -15,14 +15,6 @@ export function Badge({ off, soldOut }: { off: number; soldOut: boolean }) {
   return <span className="tc nt_labels pa pe_none cw">{soldOut ? <span className="nt_label out_stock">Sold out</span> : <span className="onsale nt_label"><span>-{off}%</span></span>}</span>;
 }
 
-/** Same behaviour as the original store's counter: a random number, not a real visitor count. */
-function ViewerCounter() {
-  const [n, setN] = useState(0);
-  useEffect(() => { const f = () => setN(1 + Math.floor(Math.random() * 20)); f(); const t = setInterval(f, 3000); return () => clearInterval(t); }, []);
-  if (!n) return <div className="pr_counter cd" style={{ visibility: 'hidden' }}><i className="fs__20 las la-eye" /> 0</div>;
-  return <div className="pr_counter cd"><i className="cd mr__5 fading_true fs__20 las la-eye" /><span className="count clc fwm cd">{n}</span> <span className="cd fwm">People</span> are viewing this right now </div>;
-}
-
 export function ProductView({ product: p, description, crumb }: { product: Product; description: string; crumb?: { href: string; title: string } }) {
   const [v, setV] = useVariant(p), { viewed, setModal, ready, addToCart } = useShop();
   const form = useRef<HTMLDivElement>(null), [stuck, setStuck] = useState(false), [qty, setQty] = useState(1);
@@ -42,7 +34,6 @@ export function ProductView({ product: p, description, crumb }: { product: Produ
           <div className="flex wrap fl_between al_center price-review"><p className="price_range"><PriceParts price={v.price} compare={v.compare} /></p></div>
           <div className="pr_short_des rtet4" dangerouslySetInnerHTML={{ __html: description }} />
           <div><p><strong>Note:</strong></p><p><strong>50%</strong> payment is required in advance. After placing an order, you will receive a call from one of our representatives.<br /></p></div>
-          <ViewerCounter />
           <div ref={form}><ProductForm product={p} variant={v} onVariant={setV} /></div>
           <div className="extra-link mt__35 fwsb"><a className="ajax_pp_js cd chp" href="#" role="button" onClick={e => { e.preventDefault(); setModal({ kind: 'ask', handle: p.handle, title: p.title }); }}>Ask a Question</a></div>
           <div className="product_meta"><span className="sku_wrapper">SKU: <span className="sku value cb">{v.sku || 'N/A'}</span></span></div>

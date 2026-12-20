@@ -6,10 +6,10 @@ import { lineImage } from './CartParts';
 
 /** There is no payment backend: this summarises the order and hands it to the store over WhatsApp, email or phone. */
 export function Checkout() {
-  const { cart, subtotal, note, coupon, ready } = useShop();
+  const { cart, subtotal, note, ready } = useShop();
   if (!ready) return <div className="lds_bginfinity pr" />;
   if (!cart.length) return <div className="tc"><p>Your cart is empty.</p><Link className="button button_primary tu" href="/collections/all">Return To Shop</Link></div>;
-  const text = ['Hello Furniture City, I would like to order:', ...cart.map(l => `- ${l.qty} x ${l.title}${l.variant ? ` (${l.variant})` : ''}: ${money(l.price * l.qty)}`), `Subtotal: ${money(subtotal)}`, coupon && `Coupon: ${coupon}`, note && `Note: ${note}`].filter(Boolean).join('\n');
+  const text = ['Hello Furniture City, I would like to order:', ...cart.map(l => `- ${l.qty} x ${l.title}${l.variant ? ` (${l.variant})` : ''}: ${money(l.price * l.qty)}`), `Subtotal: ${money(subtotal)}`, note && `Note: ${note}`].filter(Boolean).join('\n');
   return (
     <div className="fc-checkout">
       <p className="fc-form-msg is-error"><strong>Online checkout is not connected.</strong> Taking payments and recording orders needs a real backend (for example a Shopify store or a payment provider). No order has been placed and nothing has been charged.</p>

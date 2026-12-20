@@ -5,9 +5,8 @@ import { slug } from '@/lib/format';
 import type { Product, Variant } from '@/lib/types';
 import { useShop } from '@/store/ShopProvider';
 import { Quantity } from '../Cart/CartParts';
-import { WishCompare } from '../ProductCard/ProductCard';
 
-/** Option swatches, quantity, wishlist/compare, "Add to cart" and "Buy it now". */
+/** Option swatches, quantity, "Add to cart" and "Buy it now". */
 export function ProductForm({ product: p, variant: v, onVariant, buyNow = true, compact = false, replace, startQty = 1 }: { product: Product; variant: Variant; onVariant: (id: number) => void; buyNow?: boolean; /** quick shop popup */ compact?: boolean; replace?: number; startQty?: number }) {
   const { addToCart, open } = useShop(), router = useRouter(), [qty, setQty] = useState(startQty);
   const colour = p.option === 'Color', shown = p.variants.filter(x => x.available || x.id === v.id);
@@ -22,7 +21,6 @@ export function ProductForm({ product: p, variant: v, onVariant, buyNow = true, 
       <div className={`variations_button in_flex column w__100${compact ? '' : ' buy_qv_true'}`}>
         <div className={compact ? 'flex al_center column' : 'flex wrap'}>
           {v.available ? <div className={`quantity pr order-1 qty__true ${compact ? 'mb__15' : 'mr__10'}`}><Quantity value={qty} onChange={setQty} /></div> : <span className="single_stt out_stock button pe_none order-2">Out of stock</span>}
-          {!compact && <WishCompare product={p} tip="tooltip_top_left" pos=" order-3" />}
           {v.available && <button type="submit" className={`single_add_to_cart_button button truncate js_frm_cart w__100 order-4${compact ? '' : ' mt__20'}`}><span className="txt_add">{replace === undefined ? 'Add to cart' : 'Replace item'}</span></button>}
         </div>
         {buyNow && v.available && <div className="shopify-payment-button"><button type="button" className="shopify-payment-button__button shopify-payment-button__button--unbranded" onClick={() => { addToCart(p, v, qty); open(null); router.push('/checkout'); }}>Buy it now</button></div>}

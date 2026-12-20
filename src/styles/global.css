@@ -90,7 +90,6 @@
 .fc-checkout__line { gap: 15px; padding: 15px 0; border-bottom: 1px solid var(--fc-line); } .fc-checkout__line img { object-fit: contain; } .fc-checkout__name { flex: 1; } .fc-checkout__total { padding: 20px 0; }
 .fc-account .nt_mini_cart { position: static; height: auto; } .fc-account .mini_cart_content { position: static; }
 .fc-searchbox { gap: 10px; max-width: 500px; margin: 30px auto; } .fc-searchbox input { flex: 1; }
-.fc-compare { overflow-x: auto; } .fc-compare th, .fc-compare td { min-width: 200px; vertical-align: top; } .fc-compare tr > :first-child { min-width: 110px; } .fc-compare__rm { font-weight: 400; font-size: 13px; }
 html.hside_opened { overflow: hidden; }
 :focus-visible { outline: 2px solid var(--fc-primary); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
@@ -105,8 +104,8 @@ html.hside_opened { overflow: hidden; }
 
 .fc-filter { padding: 30px 30px 10px; border: 1px solid #eee; box-shadow: 0 0 10px rgba(0, 0, 0, .12); }
 .fc-contain { background-size: contain !important; background-position: center; background-repeat: no-repeat; object-fit: contain; }
-.mini_cart_note.fc-open, .mini_cart_ship.fc-open, .mini_cart_dis.fc-open { transform: none; z-index: 5; }
-.mini_cart_note, .mini_cart_ship, .mini_cart_dis { visibility: hidden; } .fc-open { visibility: visible; }
+.mini_cart_note.fc-open { transform: none; z-index: 5; }
+.mini_cart_note { visibility: hidden; } .fc-open { visibility: visible; }
 .nt_mini_cart { overflow: hidden; }
 .qs_label { display: inline-block; margin-left: 8px; padding: 0 5px; background: var(--fc-sale); font-size: 14px; line-height: 1.5; }
 .mini_cart_upsell { margin: 20px; border: 1px solid #eee; }
@@ -124,4 +123,4 @@ html.hside_opened { overflow: hidden; }
 .fc-range input { border: 0 !important; background: none !important; }
 .fc-light .fc-light__a { border-radius: 0; }
 .pp_qs .btn-atc, .pp_qs .variations_button, .pp_qs .single_add_to_cart_button, .pp_qs .shopify-payment-button { width: 100% !important; max-width: none; }
-.fc-notice { width: max-content; max-width: 90vw; } .fc-notice.is-on { pointer-events: auto; } .fc-notice a { color: var(--fc-primary); margin-left: 10px; }
+.fc-notice { width: max-content; max-width: 90vw; }

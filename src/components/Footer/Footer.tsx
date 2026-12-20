@@ -1,6 +1,5 @@
 'use client';
 import { useState, type ReactNode } from 'react';
-import { EmailForm } from '../Common/EmailForm';
 import { SmartLink } from '../Common/SmartLink';
 
 const INFO = [['/pages/returns-policy-detail', 'Return & Shipping Policy'], ['/pages/home-furniture', 'Privacy Policy'], ['/pages/terms-conditions', 'Terms & Conditions']];
@@ -10,7 +9,7 @@ const SOCIAL = [['https://www.facebook.com/furniturecitypk', 'Facebook'], ['http
 function Widget({ title, className, children }: { title: string; className: string; children: ReactNode }) {
   const [open, setOpen] = useState(false);
   return (
-    <div className="col-lg-3 col-md-6 col-12 mb__50 order-1"><aside className={`widget ${className}${open ? ' footer_opened' : ''}`}>
+    <div className="col-md-4 col-12 mb__50 order-1"><aside className={`widget ${className}${open ? ' footer_opened' : ''}`}>
       <h3 className="widget-title fwsb flex al_center fl_between fs__16 mg__0 mb__30" onClick={() => setOpen(!open)}><span className="txt_title">{title}</span><span className="nav_link_icon ml__5" /></h3>
       {children}
     </aside></div>
@@ -29,7 +28,6 @@ export function Footer() {
         </div></div></Widget>
         <Widget title="INFORAMTION" className="widget_nav_menu"><Menu links={INFO} /></Widget>
         <Widget title="THE COMPANY" className="widget_nav_menu"><Menu links={COMPANY} /></Widget>
-        <Widget title="NEWSLETTER SIGNUP" className="widget_text"><div className="textwidget widget_footer newl_des_1"><p>Subscribe to our newsletter and get latest offers update</p><EmailForm /></div></Widget>
       </div></div></div></div>
       <div id="shopify-section-footer_bot" className="shopify-section footer__bot"><div className="footer__bot_wrap pt__20 pb__20"><div className="container pr tc"><div className="row">
         <div className="col-lg-6 col-md-12 col-12 col_1 f_bot_bt_payment"><div className="dib"><img src="/assets/images/Screenshot_2021-06-01_190530.jpg" alt="Cash on delivery, Visa, Mastercard, Easypaisa, JazzCash" /></div></div>

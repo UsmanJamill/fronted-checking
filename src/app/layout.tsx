@@ -16,7 +16,6 @@ import { TemplateClass } from '@/components/Common/TemplateClass';
 import { Footer } from '@/components/Footer/Footer';
 import { Header } from '@/components/Header/Header';
 import { MobileMenu } from '@/components/Navigation/MobileMenu';
-import { NewsletterPopup } from '@/components/Popup/NewsletterPopup';
 import { ProductModals } from '@/components/Popup/ProductModals';
 import { WhatsApp } from '@/components/Popup/WhatsApp';
 import { SearchDrawer } from '@/components/Search/SearchDrawer';
@@ -42,7 +41,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <TemplateClass />
           <div id="nt_wrapper"><Header /><main id="nt_content">{children}</main><Footer /></div>
           <MobileMenu /><CartDrawer /><SearchDrawer types={productTypes()} /><LoginDrawer /><Overlay />
-          <ProductModals /><NewsletterPopup /><WhatsApp /><BackToTop /><MobileToolbar />
+          <ProductModals /><WhatsApp /><BackToTop /><MobileToolbar />
         </ShopProvider>
       </body>
     </html>

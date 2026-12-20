@@ -8,9 +8,6 @@
 - `/checkout`: Order summary (payment not connected)
 - `/account`: Login, register, recover password
 - `/search?q=…`: Search results
-- `/search?view=wish`: Wishlist
-- `/search?view=compare`: Compare
-- `/blogs/news`: News (no posts)
 - `/pages/contact-us`: Contact
 - `/pages/home-furniture`: Privacy Policy
 - `/pages/about-us`: ABOUT US
@@ -18,12 +15,10 @@
 - `/pages/returns-policy-detail`: Returns Policy Detail
 - `/pages/client-list`: Client List
 - `/pages/faq`: FAQ
-- `/pages/projects`: Projects
 - `/policies/privacy-policy`: Privacy policy
 - `/policies/refund-policy`: Refund policy
 - `/policies/terms-of-service`: Terms of service
 - `/policies/shipping-policy`: Shipping policy
-- `/pages/avada-sitemap`: HTML sitemap, plus -products, -collections, -pages, -blogs, -articles
 - `/sitemap.xml`: XML sitemap
 
 ## Collections

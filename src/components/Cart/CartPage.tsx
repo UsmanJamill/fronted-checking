@@ -6,11 +6,10 @@ import { money } from '@/lib/format';
 import { useShop } from '@/store/ShopProvider';
 import { PriceParts } from '../Common/Price';
 import { Agree, Bin, lineImage, Pencil, Quantity, ShippingBar } from './CartParts';
-import { shippingText } from '../CartDrawer/CartDrawer';
 
 export function CartPage() {
-  const { cart, subtotal, note, coupon, setNote, setCoupon, setQty, setModal, notify, ready } = useShop(), router = useRouter();
-  const [agree, setAgree] = useState(false), [zip, setZip] = useState(''), [rates, setRates] = useState('');
+  const { cart, subtotal, note, setNote, setQty, setModal, notify, ready } = useShop(), router = useRouter();
+  const [agree, setAgree] = useState(false);
   if (!ready) return <div className="shopify-section container mt__60" style={{ minHeight: 400 }}><div className="lds_bginfinity pr" /></div>;
   if (!cart.length) return (
     <div className="shopify-section cart_page_section container mt__60 id_main_cart"><div className="empty_cart_page tc"><i className="las la-shopping-bag pr mb__30 fs__90" /><h4 className="cart_page_heading mg__0 mb__20 tu fs__30">Your cart is empty.</h4>
@@ -30,16 +29,11 @@ export function CartPage() {
           <div className="col-12 col-md-4 col-lg-2 tc__ tr_lg"><span className="cart-item-price fwm cd js_tt_price_it">{money(l.price * l.qty)}</span></div>
         </div></div>); })}</div>
       <div className="cart__footer mt__60 mb__80"><div className="row">
-        <div className="col-12 col-md-6 cart_actions tl_md tc order-md-2 order-2 mb__50"><label htmlFor="cart-note" className="cart-note__label dib cd mb__10">{note ? 'Edit' : 'Add'} Order Note</label><textarea id="cart-note" className="cart-note__input" placeholder="How can we help you?" value={note} onChange={e => setNote(e.target.value)} />
-          <label htmlFor="couponcode" className="cart-couponcode__label db cd mt__20 mb__10">Coupon:</label><p>Coupon code will work on checkout page</p><input type="text" id="couponcode" placeholder="Coupon code" value={coupon} onChange={e => setCoupon(e.target.value)} /></div>
+        <div className="col-12 col-md-6 cart_actions tl_md tc order-md-2 order-2 mb__50"><label htmlFor="cart-note" className="cart-note__label dib cd mb__10">{note ? 'Edit' : 'Add'} Order Note</label><textarea id="cart-note" className="cart-note__input" placeholder="How can we help you?" value={note} onChange={e => setNote(e.target.value)} /></div>
         <div className="col-12 tr_md tc order-md-4 order-4 col-md-6"><div className="fs__14 cd"><ShippingBar subtotal={subtotal} /></div>
           <div className="total row in_flex fl_between al_center cd fs__18 tu"><div className="col-auto"><strong>Subtotal:</strong></div><div className="col-auto tr fs__20 fwm"><div className="cart_tot_price">{money(subtotal)}</div></div></div><div className="clearfix" />
-          <p className="db txt_tax_ship mb__5">Taxes, shipping and discounts codes calculated at checkout </p><Agree id="cart_agree_page" value={agree} onChange={setAgree} className="pr dib mb__5 t4s_agree_wrap" /><div className="clearfix" />
+          <p className="db txt_tax_ship mb__5">Delivery is charged separately.</p><Agree id="cart_agree_page" value={agree} onChange={setAgree} className="pr dib mb__5 t4s_agree_wrap" /><div className="clearfix" />
           <button type="submit" className="btn_checkout button button_primary tu mt__10 mb__10 w__100">Check Out</button></div>
-      </div></div></form>
-      <div className="shipping_calculator shipping_calc_page"><h3 className="mg__0 tc mt__20 mb__20 truncate">Estimate Shipping</h3><div className="row al_center fl_center">
-        <p className="field col-lg-3 col-md-4 col-12"><label htmlFor="cart-country">Country</label><select id="cart-country"><option>Pakistan</option></select></p>
-        <p className="field col-lg-3 col-md-4 col-12"><label htmlFor="cart-zip">Postal/Zip Code</label><input type="text" inputMode="numeric" id="cart-zip" value={zip} onChange={e => setZip(e.target.value)} /></p>
-        <p className="field col-lg-3 col-md-6 col-12 mg__0"><input type="button" className="get_rates button" value="Calculate Shipping" onClick={() => setRates(zip && !/^\d{5}$/.test(zip.trim()) ? 'Please enter a five-digit postal code.' : shippingText(subtotal))} /></p></div>{rates && <div className="tc mt__20" role="status">{rates}</div>}</div></div>
+      </div></div></form></div>
   );
 }

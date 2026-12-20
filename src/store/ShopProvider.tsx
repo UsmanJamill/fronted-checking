@@ -4,16 +4,15 @@ import type { CartLine, Product, Variant } from '@/lib/types';
 
 export type Panel = 'cart' | 'search' | 'login' | 'menu' | null;
 export type Modal = { kind: 'quickview' | 'quickshop' | 'ask'; handle: string; title?: string; /** cart line being edited */ replace?: number } | null;
-interface Saved { cart: CartLine[]; note: string; coupon: string; wishlist: string[]; compare: string[]; recent: string[] }
-const EMPTY: Saved = { cart: [], note: '', coupon: '', wishlist: [], compare: [], recent: [] };
+interface Saved { cart: CartLine[]; note: string; recent: string[] }
+const EMPTY: Saved = { cart: [], note: '', recent: [] };
 const KEY = 'furniture-city';
 
 interface Shop extends Saved {
   ready: boolean; count: number; subtotal: number; panel: Panel; modal: Modal; notice: string;
   open: (p: Panel) => void; setModal: (m: Modal) => void; notify: (text: string) => void;
   addToCart: (p: Product, v: Variant, qty?: number, replace?: number) => void; setQty: (variantId: number, qty: number) => void;
-  setNote: (s: string) => void; setCoupon: (s: string) => void;
-  toggle: (list: 'wishlist' | 'compare', handle: string) => void; viewed: (handle: string) => void;
+  setNote: (s: string) => void; viewed: (handle: string) => void;
 }
 const Ctx = createContext<Shop | null>(null);
 export function useShop() { const c = useContext(Ctx); if (!c) throw new Error('useShop needs ShopProvider'); return c; }
@@ -57,14 +56,12 @@ export function ShopProvider({ children }: { children: ReactNode }) {
     setModal(null); setPanel('cart');
   }, []);
   const setQty = useCallback((id: number, qty: number) => setS(o => ({ ...o, cart: qty < 1 ? o.cart.filter(l => l.variantId !== id) : o.cart.map(l => (l.variantId === id ? { ...l, qty } : l)) })), []);
-  const toggle = useCallback((list: 'wishlist' | 'compare', h: string) => setS(o => ({ ...o, [list]: o[list].includes(h) ? o[list].filter(x => x !== h) : [...o[list], h] })), []);
   const viewed = useCallback((h: string) => setS(o => (o.recent[0] === h ? o : { ...o, recent: [h, ...o.recent.filter(x => x !== h)].slice(0, 12) })), []);
   const setNote = useCallback((note: string) => setS(o => ({ ...o, note })), []);
-  const setCoupon = useCallback((coupon: string) => setS(o => ({ ...o, coupon })), []);
 
   const value = useMemo<Shop>(() => ({
-    ...s, ready, panel, modal, notice, open: setPanel, setModal, notify: setNotice, addToCart, setQty, setNote, setCoupon, toggle, viewed,
+    ...s, ready, panel, modal, notice, open: setPanel, setModal, notify: setNotice, addToCart, setQty, setNote, viewed,
     count: s.cart.reduce((n, l) => n + l.qty, 0), subtotal: s.cart.reduce((n, l) => n + l.qty * l.price, 0),
-  }), [s, ready, panel, modal, notice, addToCart, setQty, setNote, setCoupon, toggle, viewed]);
+  }), [s, ready, panel, modal, notice, addToCart, setQty, setNote, viewed]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

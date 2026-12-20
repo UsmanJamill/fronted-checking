@@ -33,7 +33,6 @@ export function MobileMenu() {
               </ul>
             </li>
           ) : <li key={m.title} className="menu-item item-level-0"><SmartLink href={m.href}>{m.title}</SmartLink></li>)}
-          <li className="menu-item item-level-0 menu-item-btns menu-item-wishlist"><SmartLink href="/search?view=wish" onClick={() => open(null)}><span className="iconbtns">Wishlist</span></SmartLink></li>
           <li className="menu-item item-level-0 menu-item-btns menu-item-sea"><a href="/search" onClick={e => { e.preventDefault(); open('search'); }}><span className="iconbtns">Search</span></a></li>
           <li className="menu-item item-level-0 menu-item-btns menu-item-acount"><a href="/account" onClick={e => { e.preventDefault(); open('login'); }}><span className="iconbtns">Login / Register</span></a></li>
           <li className="menu-item item-level-0 menu-item-infos"><p className="menu_infos_title">Need help?</p><div className="menu_infos_text"><i className="pegk pe-7s-call fwb mr__10" />0309-9911144 <br /><i className="pegk pe-7s-mail fwb mr__10" /><a className="cg" href="mailto:haxiqtariq@gmail.com">haxiqtariq@gmail.com</a></div></li>

@@ -21,16 +21,17 @@ The FAQ page is identical in height at desktop, tablet and phone sizes. The cont
 - Menu columns adjust to the number of links left. The Dining menu has a new link to Dining Tables & Sets.
 - The "Office Chairs" icon opens Office Chairs; it used to open a removed collection.
 
+- Removed at the owner's request: newsletter, wishlist, compare, viewer counter, coupon box, shipping estimate, news page, HTML sitemap pages and Projects.
+
 ## Not reproduced, or different
 
-- Checkout, payment, accounts, coupons, newsletter storage and live stock (they belong to Shopify).
+- Checkout, payment, accounts, live stock (they belong to Shopify).
 - Product reviews: the review app showed no reviews on the pages inspected.
 - Search loads more results as you scroll; the original used numbered pages and also listed matching information pages.
 - The share button in the full-screen image viewer.
 - "You may also like" uses our own matching, since Shopify's recommendations are not public.
-- About Us, Projects and Shipping Policy are empty, as they were when captured.
+- About Us and Shipping Policy are empty, as they were when captured.
 
 ## Worth knowing
 
-- "N people are viewing this right now" is a random number, exactly as on the original. Consider removing `ViewerCounter` in `src/components/Product/ProductView.tsx`, as it can mislead customers.
 - Some page text is the original's, including a FAQ link to `urbangalleria.com` and the heading "INFORAMTION".

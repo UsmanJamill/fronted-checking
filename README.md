@@ -20,7 +20,7 @@ For production: `npm run build`, then `npm run start`. Set `SITE_URL` (for examp
 | `src/app` | Pages and API routes |
 | `src/components` | Header, Navigation, Hero, ProductCard, ProductGallery, CartDrawer, Search, Popup, Footer and so on |
 | `src/data` | Products, collections, menus, homepage and page text (JSON) |
-| `src/store` | Cart, wishlist, compare and recently viewed (saved in the visitor's browser) |
+| `src/store` | Cart and recently viewed (saved in the visitor's browser) |
 | `src/styles/theme` | The original theme's CSS; `variables.css`, `global.css` and `responsive.css` are ours |
 | `public/assets` | Original images, icons and fonts |
 | `reference` | Screenshots and measurements of the original, asset inventory, reports |
@@ -35,8 +35,7 @@ Edit `src/data/products/products.json` (prices, titles, stock, images) and `deta
 
 - **Checkout and payment.** `/checkout` says it is not connected, and offers to send the order by WhatsApp or email.
 - **Customer accounts.** The forms validate, then say nothing was sent.
-- **Newsletter.** The address is validated but not stored.
 - **Contact and product questions.** These open the visitor's own email app.
-- **Coupons, shipping rates and live stock.** Coupons are only noted on the order; shipping repeats the store's stated policy.
+- **Shipping rates and live stock.** Delivery is arranged with the customer.
 
 More: [routes](reference/routes.md), [comparison and gaps](reference/comparison-report.md), [missing assets](reference/missing-assets.md).

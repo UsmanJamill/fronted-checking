@@ -1,28 +1,23 @@
 'use client';
+import { House, LayoutGrid, ShoppingCart, User } from 'lucide-react';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
+import { whatsappLink } from '@/lib/contact';
 import { useShop } from '@/store/ShopProvider';
+import { WhatsAppIcon } from './Icons';
 
-export function BackToTop() {
-  const [on, setOn] = useState(false);
-  useEffect(() => { const f = () => setOn(scrollY > 500); f(); addEventListener('scroll', f, { passive: true }); return () => removeEventListener('scroll', f); }, []);
-  return <a id="nt_backtop" className={`pf br__50 z__100 des_bt2${on ? ' bkt_show' : ''}`} href="#" aria-label="Back to top" onClick={e => { e.preventDefault(); scrollTo({ top: 0, behavior: 'smooth' }); }}><span className="tc br__50 db cw"><i className="pr pegk pe-7s-angle-up" /></span></a>;
+/** Bottom bar on phones. */
+export function TabBar() {
+  const { open, count } = useShop(), path = usePathname();
+  const item = (href: string, label: string, Icon: typeof House, on: boolean) => <Link href={href} aria-current={on ? 'page' : undefined}><Icon />{label}</Link>;
+  return <nav className="tabbar" aria-label="Shortcuts">{item('/', 'Home', House, path === '/')}{item('/collections', 'Categories', LayoutGrid, path === '/collections')}<button type="button" onClick={() => open('cart')}><span className="cartico"><ShoppingCart />{count > 0 && <b>{count}</b>}</span>Cart</button>{item('/account', 'Account', User, path === '/account')}</nav>;
 }
 
-export function MobileToolbar() {
-  const { open, count } = useShop();
-  const item = (type: string, label: string, href: string, panel: 'search' | 'cart', n?: number) => (
-    <div className={`type_toolbar_${type} kalles_toolbar_item`}><a href={href} className="push_side" onClick={e => { e.preventDefault(); open(panel); }}><span className="toolbar_icon">{n !== undefined && <span className="jsccount toolbar_count">{n}</span>}</span><span className="kalles_toolbar_label">{label}</span></a></div>
-  );
-  return (
-    <div id="shopify-section-toolbar_mobile" className="shopify-section"><div className="kalles_toolbar kalles_toolbar_label_true ntpf r__0 l__0 b__0 flex fl_between al_center">
-      {item('search', 'Search', '/search', 'search')}{item('cart', 'Cart', '/cart', 'cart', count)}
-      <div className="type_toolbar_account kalles_toolbar_item"><Link href="/account"><span className="toolbar_icon" /><span className="kalles_toolbar_label">Account</span></Link></div>
-    </div></div>
-  );
+/** WhatsApp button; steps aside while a panel, popup or the checkout is open. */
+export function ChatButton() {
+  const { panel, modal } = useShop(), path = usePathname();
+  if (panel || modal || path === '/checkout' || path === '/cart') return null;
+  return <a className="chat" href={whatsappLink('Hello Furniture City, I have a question.')} target="_blank" rel="noopener noreferrer" aria-label="Chat with us on WhatsApp"><WhatsAppIcon size={28} /></a>;
 }
 
-export function Overlay() {
-  const { panel, open, notice } = useShop();
-  return <><div className={`mask-overlay ntpf t__0 r__0 l__0 b__0 op__0${panel ? ' mask_opened' : ' pe_none'}`} onClick={() => open(null)} /><div className={`fc-notice${notice ? ' is-on' : ''}`} role="status">{notice}</div></>;
-}
+export function Notice() { const { notice } = useShop(); return <div className={`notice${notice ? ' is-on' : ''}`} role="status">{notice}</div>; }

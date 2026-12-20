@@ -1,0 +1,19 @@
+/* The store's look. Change these values to re-colour the whole site. */
+:root {
+  --brand: #123c35;        /* main colour: buttons, footer, hero tags */
+  --brand-dark: #0b2a25;
+  --brand-tint: #eaf1ee;   /* pale bands and image backgrounds */
+  --accent: #ff781f;       /* from the logo: badges and highlights */
+  --on-brand: #fff;
+  --on-accent: #1d1207;
+  --ink: #16211e;
+  --muted: #56645f;
+  --line: #d5dfdb;
+  --bg: #fff;
+  --danger: #b3261e;
+  --whatsapp: #147a43;
+  --radius: 14px;
+  --radius-s: 9px;
+  --font-body: var(--font-text), system-ui, sans-serif;
+  --font-head: var(--font-display), system-ui, sans-serif;
+}

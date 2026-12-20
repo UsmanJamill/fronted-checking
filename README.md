@@ -1,6 +1,6 @@
 # Furniture City
 
-A Next.js rebuild of the Furniture City (Lahore) storefront, trimmed to 10 collections and 25 products.
+The Furniture City (Lahore) online store, built with Next.js. It has 10 categories and 25 products.
 
 ## Run it
 
@@ -18,18 +18,22 @@ For production: `npm run build`, then `npm run start`. Set `SITE_URL` (for examp
 | Path | What it holds |
 | --- | --- |
 | `src/app` | Pages and API routes |
-| `src/components` | Header, Navigation, Hero, ProductCard, ProductGallery, CartDrawer, Search, Popup, Footer and so on |
+| `src/components` | Header, Navigation, Search, Home, ProductCard, ProductGallery, CartDrawer, Cart, Account, Popup, Footer and shared parts |
 | `src/data` | Products, collections, menus, homepage and page text (JSON) |
 | `src/store` | Cart, recently viewed, orders and profile (saved in the visitor's browser) |
-| `src/styles/theme` | The original theme's CSS; `variables.css`, `global.css` and `responsive.css` are ours |
-| `public/assets` | Original images, icons and fonts |
-| `reference` | Screenshots and measurements of the original, asset inventory, reports |
+| `src/styles` | `theme.css` (colours and fonts), `global.css` (buttons, forms, header, footer), `shop.css` (everything else) |
+| `public/assets` | Product photos, logo and QR code |
+| `reference` | Screenshots and measurements of the old site, and the route list |
 
 ## Changing products
 
 Edit `src/data/products/products.json` (prices, titles, stock, images) and `details.json` (descriptions). In `collections.json`, the numbers under `products` are positions in `products.json`, starting at 0.
 
-`npm run data` regenerates all of `src/data` from the saved copy of the old site, so it overwrites manual edits. It also needs `reference/raw/html`, which is not in the repository.
+Menus are in `src/data/navigation/navigation.json`; the homepage photo, category pictures and product tabs are in `src/data/home.json`.
+
+## Changing the look
+
+Edit the values in `src/styles/theme.css`. Changing `--brand`, `--brand-dark`, `--brand-tint` and `--accent` re-colours the whole site. Fonts are set in `src/app/layout.tsx`.
 
 ## Payment details and the sample account
 
@@ -43,4 +47,4 @@ Edit `src/data/products/products.json` (prices, titles, stock, images) and `deta
 - **Contact and product questions.** These open the visitor's own email app.
 - **Shipping rates and live stock.** Delivery is arranged with the customer.
 
-More: [routes](reference/routes.md), [comparison and gaps](reference/comparison-report.md), [missing assets](reference/missing-assets.md).
+More: [routes](reference/routes.md), [notes on the old site](reference/comparison-report.md).

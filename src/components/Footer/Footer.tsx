@@ -1,35 +1,17 @@
-'use client';
-import { useState, type ReactNode } from 'react';
-import { SmartLink } from '../Common/SmartLink';
+import Link from 'next/link';
 
+const SHOP = [['/collections/sofas', 'Sofas'], ['/collections/double-beds', 'Double Beds'], ['/collections/dining-tables-sets-1', 'Dining Tables & Sets'], ['/collections/computer-chairs', 'Office Chairs'], ['/collections', 'All categories']];
+const HELP = [['/pages/contact-us', 'Contact us'], ['/pages/faq', 'FAQ'], ['/account', 'My orders']];
 const INFO = [['/pages/returns-policy-detail', 'Return Policy'], ['/pages/home-furniture', 'Privacy Policy'], ['/pages/terms-conditions', 'Terms & Conditions']];
-const COMPANY = [['/pages/contact-us', 'Contact Us'], ['/pages/faq', 'FAQ'], ['/account', 'My Orders']];
 const SOCIAL = [['https://www.facebook.com/furniturecitypk', 'Facebook'], ['https://www.instagram.com/furniturecitylahore/', 'Instagram'], ['https://www.pinterest.com/furniturecitypk', 'Pinterest']];
-
-function Widget({ title, className, children }: { title: string; className: string; children: ReactNode }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <div className="col-md-4 col-12 mb__50 order-1"><aside className={`widget ${className}${open ? ' footer_opened' : ''}`}>
-      <h3 className="widget-title fwsb flex al_center fl_between fs__16 mg__0 mb__30" onClick={() => setOpen(!open)}><span className="txt_title">{title}</span><span className="nav_link_icon ml__5" /></h3>
-      {children}
-    </aside></div>
-  );
-}
-const Menu = ({ links }: { links: string[][] }) => <div className="menu_footer widget_footer"><ul className="menu">{links.map(([h, t]) => <li className="menu-item" key={h}><SmartLink href={h}>{t}</SmartLink></li>)}</ul></div>;
+const Links = ({ title, links }: { title: string; links: string[][] }) => <div><h2>{title}</h2><ul>{links.map(([h, t]) => <li key={h}><Link href={h} prefetch={false}>{t}</Link></li>)}</ul></div>;
 
 export function Footer() {
   return (
-    <footer id="nt_footer" className="bgbl footer-1">
-      <div id="shopify-section-footer_top" className="shopify-section footer__top type_instagram"><div className="footer__top_wrap footer_sticky_false footer_collapse_true nt_bg_overlay pr oh pb__30 pt__80"><div className="container pr z_100"><div className="row">
-        <Widget title="GET IN TOUCH" className="widget_text widget_logo"><div className="textwidget widget_footer tl_md tl"><div className="footer-contact">
-          {['tzahoor@gmail.com', 'haxiqtariq@gmail.com'].map(m => <p key={m}><i className="pegk pe-7s-mail" /><span> <a href={`mailto:${m}`}>{m} </a></span></p>)}
-          <p><i className="pegk pe-7s-call" /> <span> 0309-9911144</span></p>
-          <div className="nt-social border_ black_">{SOCIAL.map(([h, t]) => <a key={t} rel="noopener noreferrer nofollow" href={h} target="_blank" className={`${t.toLowerCase()} cb ttip_nt tooltip_top`}><span className="tt_txt">Follow on {t}</span><i className={`facl facl-${t.toLowerCase()}`} /></a>)}</div>
-        </div></div></Widget>
-        <Widget title="INFORMATION" className="widget_nav_menu"><Menu links={INFO} /></Widget>
-        <Widget title="THE COMPANY" className="widget_nav_menu"><Menu links={COMPANY} /></Widget>
-      </div></div></div></div>
-      <div id="shopify-section-footer_bot" className="shopify-section footer__bot"><div className="footer__bot_wrap pt__20 pb__20"><div className="container pr tc"><p className="mg__0">© {new Date().getFullYear()} Furniture City (Lahore). All rights reserved.</p></div></div></div>
-    </footer>
+    <footer className="footer"><div className="wrap footer__cols">
+      <div className="footer__about"><p className="footer__name">Furniture City</p><address>E 27 C, Walton Road, Defence Chowk,<br />Lahore Cantt, Punjab, Pakistan</address><p><a href="tel:+923099911144">0309-9911144</a><br /><a href="mailto:haxiqtariq@gmail.com">haxiqtariq@gmail.com</a><br /><a href="mailto:tzahoor@gmail.com">tzahoor@gmail.com</a></p></div>
+      <Links title="Shop" links={SHOP} /><Links title="Help" links={HELP} /><Links title="Information" links={INFO} />
+      <div><h2>Follow us</h2><ul>{SOCIAL.map(([h, t]) => <li key={h}><a href={h} target="_blank" rel="noopener noreferrer">{t}</a></li>)}</ul></div>
+    </div><p className="wrap footer__end">© {new Date().getFullYear()} Furniture City (Lahore). All rights reserved.</p></footer>
   );
 }

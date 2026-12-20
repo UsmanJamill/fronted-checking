@@ -1,3 +1,0 @@
-/* Colours and sizes read from the original theme settings. */
-:root { --fc-primary: #ffb100; --fc-dark: #293341; --fc-heading: #222; --fc-text: #7b7b7b; --fc-sale: #ff4e00; --fc-line: rgba(129, 129, 129, .2); --fc-slide: 33.333%; }
-@media (max-width: 767px) { :root { --fc-slide: 146.667%; } }

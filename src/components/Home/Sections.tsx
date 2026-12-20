@@ -1,29 +1,35 @@
+import { ArrowRight, MapPin, Phone } from 'lucide-react';
+import Link from 'next/link';
 import home from '@/data/home.json';
-import { thumb } from '@/lib/format';
-import { SmartLink } from '../Common/SmartLink';
+import { getCollection, getProduct, collectionProducts } from '@/lib/catalog';
+import { whatsappLink } from '@/lib/contact';
+import { minPrice, money, thumb } from '@/lib/format';
+import { WhatsAppIcon } from '../Common/Icons';
 
-const PROMISES = [['help2', 'SUPPORT 24/7', 'Contact us 24 hours a day, 7 days a week'], ['refresh', '7 DAYS RETURN', 'Simply return it within 7 days for an exchange.'], ['door-lock', '100% PAYMENT SECURE', 'We ensure 100% secure payment.']];
+const from = (handle: string) => { const c = getCollection(handle); return c ? money(Math.min(...collectionProducts(c).map(minPrice))) : ''; };
 
-export function Promises() {
+/** Room photo with price tags that open the matching category. */
+export function Hero() {
   return (
-    <div className="shopify-section nt_section type_shipping"><div className="container fc-promises"><div className="row fl_nowrap fl_wrap_md oah use_border_false">
-      {PROMISES.map(([icon, title, text]) => <div key={title} className="col-9 col-md-4 mb__25"><div className="nt_shipping nt_icon_deafult tl row no-gutters al_center_"><div className="col-auto icon medium csi"><i className={`pegk pe-7s-${icon}`} /></div><div className="col content"><h3 className="title cd fs__14 mg__0 mb__5">{title}</h3><p className="mg__0">{text}</p></div></div></div>)}
-    </div></div></div>
+    <section className="hero"><div className="wrap hero__text"><h1>Furnish every room from one store</h1><p>Sofas, beds, dining tables and office furniture from our store in Lahore. Order here or on WhatsApp.</p><div className="btns"><Link className="btn" href="/collections/all">Shop all furniture</Link><a className="btn is-line" href={whatsappLink('Hello Furniture City, I would like help choosing furniture.')} target="_blank" rel="noopener noreferrer"><WhatsAppIcon />Ask on WhatsApp</a></div></div>
+      <div className="hero__photo"><div><img src={thumb(home.hero.image, 1920)} srcSet={`${thumb(home.hero.image, 1080)} 1080w, ${thumb(home.hero.image, 1920)} 1920w`} sizes="(max-width: 767px) 170vw, 100vw" width={5120} height={2298} alt="Living room with a grey sectional sofa, a side table and an oak ladder bookshelf" fetchPriority="high" />
+        {home.hero.pins.map(p => <Link key={p.collection} className="tag" href={`/collections/${p.collection}`} style={{ left: `${p.left}%`, top: `${p.top}%` }}><i /><span>{getCollection(p.collection)?.title}<b>From {from(p.collection)}</b></span></Link>)}</div></div>
+    </section>
   );
 }
 
-export function CategoryIcons() {
+export function Categories() {
   return (
-    <div className="shopify-section nt_section type_brand_list"><div className="fc-brands"><div className="container"><div className="mt__30 nt_banner_holder brand_hover_2 row equal_nt nt_contain position_8 al_center cat_space_30">
-      {home.brands.map(b => <div key={b.href} className="cat_space_item col-md-3 col-6 brand_item tc"><SmartLink href={b.href} className="db"><img src={thumb(b.src, 256)} width={b.w} height={b.h} className="w__100" alt={b.href.split('/').pop()!.replace(/-?\d*$/, '').replace(/-/g, ' ')} style={{ maxWidth: b.w, height: 'auto' }} /></SmartLink></div>)}
-    </div></div></div></div>
+    <section className="wrap band"><div className="sec-head"><h2>Shop by category</h2><Link href="/collections">All categories <ArrowRight size={18} /></Link></div>
+      <div className="cats">{home.categories.map(({ collection, product }) => { const c = getCollection(collection), p = getProduct(product); return c && p && <Link key={collection} className="cat" href={`/collections/${collection}`}><span className="cat__img"><img src={thumb(p.images[0].src, 640)} alt="" loading="lazy" /></span><strong>{c.title}</strong></Link>; })}</div></section>
   );
 }
 
-export function Lookbook() {
-  return (
-    <div className="shopify-section type_lookbook_img"><div className="nt_full fc-lookbook"><div className="pin__maker pr"><div className="pin__image nt_bg_lz lazyloadt4sed" style={{ paddingTop: '44.8828125%', backgroundImage: `url("${thumb('/assets/images/sectional_sofa.png', 1920)}")` }} />
-      {home.pins.map(p => <div key={p.href} className="pin__type pa pin__type_url pin__size--small pin_ic_1 fc-pin" style={{ left: `${p.left}%`, top: `${p.top}%`, transform: `translate(-${p.left}%,-${p.top}%)` }}><span className="zoompin" /><SmartLink href={p.href} aria-label={`Shop ${p.href.split('/').pop()!.replace(/-/g, ' ')}`} className="pin_tt cw"><i className="nav_link_icon" /></SmartLink></div>)}
-    </div></div></div>
-  );
+const STEPS = [['Choose your furniture', 'Add what you like to the cart and pick a colour or style.'], ['Send your order', 'Fill in your name, phone and address, then send the order on WhatsApp or by email.'], ['We call to confirm', 'Pay cash on delivery, or by bank transfer or QR code.']];
+export function HowToOrder() {
+  return <section className="tint"><div className="wrap band how"><div><h2>How to order</h2><p>No account needed. You can also call us and order by phone.</p><a className="btn is-line" href="tel:+923099911144"><Phone size={18} />0309-9911144</a></div><ol>{STEPS.map(([t, d]) => <li key={t}><h3>{t}</h3><p>{d}</p></li>)}</ol></div></section>;
+}
+
+export function Visit() {
+  return <section className="wrap band"><div className="visit"><div><h2>See it before you buy</h2><p>Visit our store at E 27 C, Walton Road, Defence Chowk, Lahore Cantt.</p></div><div className="btns"><a className="btn is-accent" href="https://g.co/kgs/SgpNBhv"><MapPin size={18} />Get directions</a><Link className="btn is-ghost" href="/pages/contact-us">Contact us</Link></div></div></section>;
 }

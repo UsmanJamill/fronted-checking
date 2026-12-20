@@ -13,5 +13,5 @@ export default function Page() {
     const v = p.variants.find(x => 'variant' in i && x.title === i.variant) ?? p.variants[0], img = p.images.find(x => x.id === v.image) ?? p.images[0];
     return [{ handle: p.handle, title: p.title, variant: p.option ? v.title : '', image: img.src, price: v.price, qty: i.qty }];
   }) }));
-  return <><PageHeading title="My Account" /><div className="container mt__60 mb__60"><AccountPage sampleOrders={orders} sampleProfile={sample.profile} /></div></>;
+  return <><PageHeading title="My Account" /><div className="wrap page"><AccountPage sampleOrders={orders} sampleProfile={sample.profile} /></div></>;
 }

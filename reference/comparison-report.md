@@ -1,3 +1,5 @@
+> These notes cover the first version, which copied the old site's design. The store now has its own design, and none of the old theme's code is used.
+
 # Comparison with the original
 
 Original pages were captured at 1440x900, 1366x768, 768x1024, 390x844 and 360x800 (`screenshots/`, `inspection-notes/measurements.json`). The rebuild was captured with the same browser at desktop, tablet and phone sizes.

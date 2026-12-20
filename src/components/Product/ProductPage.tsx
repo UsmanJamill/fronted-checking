@@ -9,11 +9,11 @@ export function ProductPage({ handle, collection }: { handle: string; collection
   const p = getProduct(handle), c = collection ? getCollection(collection) : undefined;
   if (!p || (collection && !c)) notFound();
   return (
-    <div className="mb__60">
+    <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: productJsonLd(p) }} />
       <ProductView key={p.id} product={p} description={getDescription(handle)} crumb={c && { href: `/collections/${c.handle}`, title: c.title }} />
       <ProductRow title="You may also like" products={recommendations(p)} />
       <RecentlyViewed current={handle} />
-    </div>
+    </>
   );
 }

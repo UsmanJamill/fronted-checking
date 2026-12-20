@@ -2,8 +2,8 @@
 import { useState, type ReactNode } from 'react';
 import { SmartLink } from '../Common/SmartLink';
 
-const INFO = [['/pages/returns-policy-detail', 'Return & Shipping Policy'], ['/pages/home-furniture', 'Privacy Policy'], ['/pages/terms-conditions', 'Terms & Conditions']];
-const COMPANY = [['/pages/contact-us', 'Contact Us'], ['https://sonic.pk/tracking', 'Track Your Order'], ['/pages/faq', 'FAQ'], ['/account', 'My Account']];
+const INFO = [['/pages/returns-policy-detail', 'Return Policy'], ['/pages/home-furniture', 'Privacy Policy'], ['/pages/terms-conditions', 'Terms & Conditions']];
+const COMPANY = [['/pages/contact-us', 'Contact Us'], ['/pages/faq', 'FAQ'], ['/account', 'My Orders']];
 const SOCIAL = [['https://www.facebook.com/furniturecitypk', 'Facebook'], ['https://www.instagram.com/furniturecitylahore/', 'Instagram'], ['https://www.pinterest.com/furniturecitypk', 'Pinterest']];
 
 function Widget({ title, className, children }: { title: string; className: string; children: ReactNode }) {
@@ -26,13 +26,10 @@ export function Footer() {
           <p><i className="pegk pe-7s-call" /> <span> 0309-9911144</span></p>
           <div className="nt-social border_ black_">{SOCIAL.map(([h, t]) => <a key={t} rel="noopener noreferrer nofollow" href={h} target="_blank" className={`${t.toLowerCase()} cb ttip_nt tooltip_top`}><span className="tt_txt">Follow on {t}</span><i className={`facl facl-${t.toLowerCase()}`} /></a>)}</div>
         </div></div></Widget>
-        <Widget title="INFORAMTION" className="widget_nav_menu"><Menu links={INFO} /></Widget>
+        <Widget title="INFORMATION" className="widget_nav_menu"><Menu links={INFO} /></Widget>
         <Widget title="THE COMPANY" className="widget_nav_menu"><Menu links={COMPANY} /></Widget>
       </div></div></div></div>
-      <div id="shopify-section-footer_bot" className="shopify-section footer__bot"><div className="footer__bot_wrap pt__20 pb__20"><div className="container pr tc"><div className="row">
-        <div className="col-lg-6 col-md-12 col-12 col_1 f_bot_bt_payment"><div className="dib"><img src="/assets/images/Screenshot_2021-06-01_190530.jpg" alt="Cash on delivery, Visa, Mastercard, Easypaisa, JazzCash" /></div></div>
-        <div className="col-lg-6 col-md-12 col-12 col_2 f_bot_bt_payment"><div className="dib"><img src="/assets/images/Screenshot_2021-06-01_190530ff.jpg" alt="TCS, Trax, Leopards" /></div></div>
-      </div></div></div></div>
+      <div id="shopify-section-footer_bot" className="shopify-section footer__bot"><div className="footer__bot_wrap pt__20 pb__20"><div className="container pr tc"><p className="mg__0">© {new Date().getFullYear()} Furniture City (Lahore). All rights reserved.</p></div></div></div>
     </footer>
   );
 }

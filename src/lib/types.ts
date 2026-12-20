@@ -12,7 +12,7 @@ export interface CartLine { variantId: number; handle: string; title: string; va
 
 export interface Profile { name: string; phone: string; email: string; city: string; address: string }
 export interface OrderItem { handle: string; title: string; variant: string; image: string; price: number; qty: number }
-export interface Order { number: string; date: string; status: string; payment: string; items: OrderItem[]; sample?: boolean }
+export interface Order { number: string; date: string; status: string; payment: string; items: OrderItem[]; sample?: boolean; customer?: Profile; note?: string; via?: 'whatsapp' | 'email' }
 
 export interface Facet { value: string; count: number }
 export interface ListQuery { sort: string; availability: string[]; types: string[]; min: number | null; max: number | null; page: number }

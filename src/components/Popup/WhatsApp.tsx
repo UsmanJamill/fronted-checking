@@ -1,7 +1,8 @@
 'use client';
 import { useState } from 'react';
+import { whatsappLink } from '@/lib/contact';
+import { useShop } from '@/store/ShopProvider';
 
-const PHONE = '923099911144';
 const P = {
   WA: 'M256.064,0h-0.128C114.784,0,0,114.816,0,256c0,56,18.048,107.904,48.736,150.048l-31.904,95.104l98.4-31.456 C155.712,496.512,204,512,256.064,512C397.216,512,512,397.152,512,256S397.216,0,256.064,0z M405.024,361.504 c-6.176,17.44-30.688,31.904-50.24,36.128c-13.376,2.848-30.848,5.12-89.664-19.264C189.888,347.2,141.44,270.752,137.664,265.792 c-3.616-4.96-30.4-40.48-30.4-77.216s18.656-54.624,26.176-62.304c6.176-6.304,16.384-9.184,26.176-9.184 c3.168,0,6.016,0.16,8.576,0.288c7.52,0.32,11.296,0.768,16.256,12.64c6.176,14.88,21.216,51.616,23.008,55.392 c1.824,3.776,3.648,8.896,1.088,13.856c-2.4,5.12-4.512,7.392-8.288,11.744c-3.776,4.352-7.36,7.68-11.136,12.352 c-3.456,4.064-7.36,8.416-3.008,15.936c4.352,7.36,19.392,31.904,41.536,51.616c28.576,25.44,51.744,33.568,60.032,37.024 c6.176,2.56,13.536,1.952,18.048-2.848c5.728-6.176,12.8-16.416,20-26.496c5.12-7.232,11.584-8.128,18.368-5.568 c6.912,2.4,43.488,20.48,51.008,24.224c7.52,3.776,12.48,5.568,14.304,8.736C411.2,329.152,411.2,344.032,405.024,361.504z',
   X: 'M11.414 10l6.293-6.293a1 1 0 10-1.414-1.414L10 8.586 3.707 2.293a1 1 0 00-1.414 1.414L8.586 10l-6.293 6.293a1 1 0 101.414 1.414L10 11.414l6.293 6.293A.998.998 0 0018 17a.999.999 0 00-.293-.707L11.414 10z',
@@ -17,10 +18,10 @@ const VARS = {
 
 /** Floating WhatsApp button and message box; sending opens a WhatsApp chat with the store. */
 export function WhatsApp() {
-  const [open, setOpen] = useState(false), [text, setText] = useState('');
-  const send = () => { window.open(`https://wa.me/${PHONE}?text=${encodeURIComponent(text.trim() || location.href)}`, '_blank', 'noopener'); };
+  const [open, setOpen] = useState(false), [text, setText] = useState(''), { panel, modal } = useShop();
+  const send = () => { window.open(whatsappLink(text.trim() || location.href), '_blank', 'noopener'); };
   return (
-    <div id="rawa-container" className="rawa-container" style={VARS}><div id="rawa-widget" className={`rawa-position-right rawa-cta-all rawa-button-chat${open ? ' rawa-opened' : ''}`}>
+    <div id="rawa-container" className="rawa-container" style={{ ...VARS, display: panel || modal ? 'none' : undefined }}><div id="rawa-widget" className={`rawa-position-right rawa-cta-all rawa-button-chat${open ? ' rawa-opened' : ''}`}>
       <div id="rawa-button" className="rawa-button" role="button" tabIndex={0} aria-expanded={open} aria-label="Chat with us on WhatsApp" onClick={() => setOpen(!open)} onKeyDown={e => e.key === 'Enter' && setOpen(!open)}><div className="rawa-button-label">Chat with us</div><Icon className="rawa-svg" box="0 0 512 512" d={P.WA} /><Icon className="rawa-svg-close" box="0 0 20 20" d={P.X} /></div>
       <div id="rawa-box" inert={!open}><div className="rawa-box-container">
         <div className="rawa-header"><div id="rawa-close" role="button" aria-label="Close chat" onClick={() => setOpen(false)}><Icon box="0 0 20 20" d={P.X} /></div><div className="rawa-greeting"><h2 className="rawa-title">Hi there 👋</h2><div className="rawa-note">We typically reply within a few minutes</div></div></div>

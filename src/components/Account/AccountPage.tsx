@@ -1,22 +1,22 @@
 'use client';
-import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
-import { money, thumb } from '@/lib/format';
+import { money } from '@/lib/format';
+import { orderTotal } from '@/lib/order';
 import type { Order, Profile } from '@/lib/types';
 import { useShop } from '@/store/ShopProvider';
-import { AccountForms, type AccountForm } from './AccountForms';
+import { GoogleLogin } from './GoogleLogin';
+import { OrderLines } from './OrderLines';
 
 type Tab = 'orders' | 'profile';
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const day = (iso: string) => { const [y, m, d] = iso.split('-'); return `${+d} ${MONTHS[+m - 1]} ${y}`; };
-const total = (o: Order) => o.items.reduce((n, i) => n + i.price * i.qty, 0);
 
 /** Orders and profile. Until real accounts exist it shows sample data plus anything saved in this browser. */
 export function AccountPage({ sampleOrders, sampleProfile }: { sampleOrders: Order[]; sampleProfile: Profile }) {
   const { ready, orders, profile, signedOut, setSignedOut } = useShop();
-  const [tab, setTab] = useState<Tab>('orders'), [form, setForm] = useState<AccountForm>('login');
+  const [tab, setTab] = useState<Tab>('orders');
   if (!ready) return <div className="lds_bginfinity pr" />;
-  if (signedOut) return <div className="fc-account"><AccountForms form={form} setForm={setForm} /><button type="button" className="button w__100 tc" onClick={() => setSignedOut(false)}>Open the sample account</button></div>;
+  if (signedOut) return <GoogleLogin onSample={() => setSignedOut(false)} />;
   const me = profile ?? sampleProfile, list = [...orders, ...sampleOrders];
   return (
     <div className="fc-acc">
@@ -35,14 +35,14 @@ function OrderCard({ order: o }: { order: Order }) {
   return (
     <details className="fc-order"><summary>
         <span><strong>{o.number}</strong>{o.sample && <em>Sample</em>}<small>{day(o.date)} · {count} {count === 1 ? 'item' : 'items'}</small></span>
-        <span className={`fc-status is-${o.status.toLowerCase().replace(/\W+/g, '-')}`}>{o.status}</span><span className="cd fwm">{money(total(o))}</span></summary>
-      {o.items.map(i => <div key={i.handle + i.variant} className="fc-checkout__line flex al_center"><img src={thumb(i.image, 128)} alt="" width={64} height={64} /><div className="fc-checkout__name"><Link className="cd chp" href={`/products/${i.handle}`} prefetch={false}>{i.title}</Link>{i.variant && <div>{i.variant}</div>}<div>Quantity: {i.qty}</div></div><div className="cd fwm">{money(i.price * i.qty)}</div></div>)}
-      <p className="mt__15 mg__0">Payment: {o.payment}. Delivery is charged separately.</p>
+        <span className={`fc-status is-${o.status.toLowerCase().replace(/\W+/g, '-')}`}>{o.status}</span><span className="cd fwm">{money(orderTotal(o))}</span></summary>
+      <OrderLines items={o.items} />
+      <p className="mt__15 mg__0">Payment: {o.payment}.</p>
     </details>
   );
 }
 
-const FIELDS: [keyof Profile, string, string, string][] = [['name', 'Full name', 'text', 'name'], ['phone', 'Phone number', 'tel', 'tel'], ['email', 'Email', 'email', 'email'], ['city', 'City', 'text', 'address-level2'], ['address', 'Delivery address', 'text', 'street-address']];
+const FIELDS: [keyof Profile, string, string, string][] = [['name', 'Full name', 'text', 'name'], ['phone', 'Phone number', 'tel', 'tel'], ['email', 'Email', 'email', 'email'], ['city', 'City', 'text', 'address-level2'], ['address', 'Address', 'text', 'street-address']];
 
 function ProfileForm({ me }: { me: Profile }) {
   const { setProfile, notify } = useShop();

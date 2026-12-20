@@ -19,9 +19,13 @@ import { ProductModals } from '@/components/Popup/ProductModals';
 import { WhatsApp } from '@/components/Popup/WhatsApp';
 import { SearchDrawer } from '@/components/Search/SearchDrawer';
 import { productTypes } from '@/lib/catalog';
+import { thumb } from '@/lib/format';
+import { SITE } from '@/lib/seo';
 import { ShopProvider } from '@/store/ShopProvider';
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE),
+  openGraph: { siteName: 'Furniture City (Lahore)', type: 'website', images: [{ url: thumb('/assets/banners/Artboard-1-copy.jpg', 1200), alt: 'Furniture City' }] },
   title: { default: 'Furniture City (Lahore)', template: '%s – Furniture City (Lahore)' },
   description: 'Furniture City, Lahore: sofas, beds, dining sets, office and study furniture, storage and decor.',
 };

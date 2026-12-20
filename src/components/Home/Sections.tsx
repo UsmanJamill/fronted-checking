@@ -15,7 +15,7 @@ export function Promises() {
 export function CategoryIcons() {
   return (
     <div className="shopify-section nt_section type_brand_list"><div className="fc-brands"><div className="container"><div className="mt__30 nt_banner_holder brand_hover_2 row equal_nt nt_contain position_8 al_center cat_space_30">
-      {home.brands.map(b => <div key={b.href} className="cat_space_item col-lg-2 col-md-6 col-6 brand_item tc"><SmartLink href={b.href} className="db"><img src={thumb(b.src, 256)} width={b.w} height={b.h} className="w__100" alt={b.href.split('/').pop()!.replace(/-?\d*$/, '').replace(/-/g, ' ')} style={{ maxWidth: b.w, height: 'auto' }} /></SmartLink></div>)}
+      {home.brands.map(b => <div key={b.href} className="cat_space_item col-md-3 col-6 brand_item tc"><SmartLink href={b.href} className="db"><img src={thumb(b.src, 256)} width={b.w} height={b.h} className="w__100" alt={b.href.split('/').pop()!.replace(/-?\d*$/, '').replace(/-/g, ' ')} style={{ maxWidth: b.w, height: 'auto' }} /></SmartLink></div>)}
     </div></div></div></div>
   );
 }

@@ -31,7 +31,7 @@ export function CartPage() {
       <div className="cart__footer mt__60 mb__80"><div className="row">
         <div className="col-12 col-md-6 cart_actions tl_md tc order-md-2 order-2 mb__50"><label htmlFor="cart-note" className="cart-note__label dib cd mb__10">{note ? 'Edit' : 'Add'} Order Note</label><textarea id="cart-note" className="cart-note__input" placeholder="How can we help you?" value={note} onChange={e => setNote(e.target.value)} /></div>
         <div className="col-12 tr_md tc order-md-4 order-4 col-md-6"><div className="total row in_flex fl_between al_center cd fs__18 tu"><div className="col-auto"><strong>Subtotal:</strong></div><div className="col-auto tr fs__20 fwm"><div className="cart_tot_price">{money(subtotal)}</div></div></div><div className="clearfix" />
-          <p className="db txt_tax_ship mb__5">Delivery is charged separately.</p><Agree id="cart_agree_page" value={agree} onChange={setAgree} className="pr dib mb__5 t4s_agree_wrap" /><div className="clearfix" />
+          <Agree id="cart_agree_page" value={agree} onChange={setAgree} className="pr dib mb__5 t4s_agree_wrap" /><div className="clearfix" />
           <button type="submit" className="btn_checkout button button_primary tu mt__10 mb__10 w__100">Check Out</button></div>
       </div></div></form></div>
   );

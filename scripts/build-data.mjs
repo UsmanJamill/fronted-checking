@@ -79,19 +79,24 @@ out('src/data/navigation/navigation.json', { desktop, mobile: phone });
 // homepage
 const slides = [...home.matchAll(/dek_img_slide">[\s\S]*?data-bgset="([^"]+)"[\s\S]*?mb_img_slide">[\s\S]*?data-bgset="([^"]+)"[\s\S]*?<a href="([^"]+)"/g)].map(m => ({ desktop: img(m[1]), mobile: img(m[2]), href: m[3] }));
 const brands = [...home.matchAll(/brand_item nt_[^>]*><a href="([^"]+)"[^>]*><img src="[^"]*viewBox%3D%220%200%20(\d+)%20(\d+)[^"]*" data-src="([^"]+)"/g)].map(m => ({ href: m[1], w: +m[2], h: +m[3], src: img(m[4]) }));
-const shownBrands = brands.map(b => (b.href.endsWith('/executive-chairs') ? { ...b, href: '/collections/computer-chairs' } : b)).filter(b => live(b.href));
-const tabs = [...home.matchAll(/js_t4_tab[^>]*href="\/collections\/([^"]+)"><span>([^<]*)/g)].map(m => ({ collection: m[1], title: ent(m[2]) }));
+// the last icon is labelled "Office Sofas"; the one labelled "Sofas" now opens Sofas
+const shownBrands = brands.filter(b => !b.href.endsWith('/sofas')).map(b => b.href.endsWith('/l-shaped-sofa-sets') ? { ...b, href: '/collections/sofas' } : (b.href.endsWith('/executive-chairs') ? { ...b, href: '/collections/computer-chairs' } : b)).filter(b => live(b.href));
+const tabs = [ // chosen by hand until there are real sales figures; "newest" picks the latest products
+  { title: 'Featured Products', newest: false, products: ['affleck-corner-sofa', 'bryken-dining-table', 'casina-3-door-wardrobe', 's-20'] },
+  { title: 'New Arrivals', newest: true, products: [] },
+  { title: 'Popular Products', newest: false, products: ['misa-2-seater-sofa', 'amy-study-desk', 'ahern-end-table', 'b-701'] },
+];
 const pins = [...home.matchAll(/pin__type_(url_\w+) pa[\s\S]*?<a href='([^']+)'/g)].map(m => { const s = home.match(new RegExp(`\\.pin__type_${m[1]} \\{transform: translate\\(-(\\d+)%, -(\\d+)%\\)`)); return { href: m[2], left: +s[1], top: +s[2] }; });
 out('src/data/home.json', { slides, brands: shownBrands, tabs, pins });
 
-// content pages + policies
+// content pages
 const pages = {};
 for (const h of ['home-furniture', 'about-us', 'terms-conditions', 'returns-policy-detail', 'client-list', 'faq']) {
   const d = html('pages-' + h), title = ent((d.match(/<h1 class="mb__5 cw"[^>]*>([^<]*)/) || [, h])[1]); const i = d.indexOf('rtet4">', d.indexOf('__main"')); const j = d.indexOf('<footer id="nt_footer"');
   pages['pages/' + h] = { title, docTitle: ent((d.match(/<title>([\s\S]*?)<\/title>/) || [, title])[1]).trim(), html: i > 0 && i < j ? cleanHtml(d.slice(i + 7, j)).replace(/(\s*<\/div>)+\s*$/, '') : '' };
 }
-for (const h of ['privacy-policy', 'refund-policy', 'terms-of-service', 'shipping-policy']) { const d = html('policies-' + h); const m = d.match(/<div class="rte">([\s\S]*?)<\/div>\s*<\/div>\s*(?:<\/div>|<footer)/); if (m) pages['policies/' + h] = { title: ent((d.match(/shopify-policy__title">\s*<h1>([^<]*)/) || [, h])[1]), docTitle: '', html: cleanHtml(m[1]) }; }
-pages['pages/faq'].html = pages['pages/faq'].html.replace(' and 50% down payment', ''); // no advance payment any more
+pages['pages/faq'].html = fs.readFileSync('scripts/content/faq.html', 'utf8'); // edited by hand
+pages['pages/returns-policy-detail'].title = 'Return Policy';
 out('src/data/pages.json', pages);
 
 // theme stylesheets with local asset URLs

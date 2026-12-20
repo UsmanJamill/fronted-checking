@@ -22,6 +22,9 @@ The FAQ page is identical in height at desktop, tablet and phone sizes. The cont
 - The "Office Chairs" icon opens Office Chairs; it used to open a removed collection.
 
 - Removed at the owner's request: newsletter, wishlist, compare, viewer counter, coupon box, shipping estimate, the free shipping offer, news page, HTML sitemap pages and Projects.
+- Also removed: delivery charge wording, payment and courier logos, the courier tracking link and the duplicate `/policies` pages.
+- Homepage tabs are Featured Products, New Arrivals and Popular Products.
+- Login is a Google button instead of email and password.
 - Checkout is our own order form, sent by WhatsApp or email.
 
 ## Not reproduced, or different
@@ -31,7 +34,7 @@ The FAQ page is identical in height at desktop, tablet and phone sizes. The cont
 - Search loads more results as you scroll; the original used numbered pages and also listed matching information pages.
 - The share button in the full-screen image viewer.
 - "You may also like" uses our own matching, since Shopify's recommendations are not public.
-- About Us and Shipping Policy are empty, as they were when captured.
+- About Us is empty, as it was when captured.
 
 ## Worth knowing
 

@@ -6,6 +6,7 @@
 - `/collections`: All collections
 - `/cart`: Cart
 - `/checkout`: Order summary (payment not connected)
+- `/order-confirmed?order=…`: Order confirmation
 - `/account`: My account: orders and profile (sample data)
 - `/search?q=…`: Search results
 - `/pages/contact-us`: Contact
@@ -15,10 +16,6 @@
 - `/pages/returns-policy-detail`: Returns Policy Detail
 - `/pages/client-list`: Client List
 - `/pages/faq`: FAQ
-- `/policies/privacy-policy`: Privacy policy
-- `/policies/refund-policy`: Refund policy
-- `/policies/terms-of-service`: Terms of service
-- `/policies/shipping-policy`: Shipping policy
 - `/sitemap.xml`: XML sitemap
 
 ## Collections

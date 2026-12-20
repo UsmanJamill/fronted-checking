@@ -11,7 +11,7 @@ export function BankDetails({ amount }: { amount: number }) {
   return (
     <div className="fc-bank">
       {bank.sample && <p className="fc-form-msg is-error"><strong>Sample details.</strong> This is not a real account. Please do not send money to it.</p>}
-      <div className="fc-bank__in"><dl>{row('Bank', bank.bank)}{row('Account name', bank.accountName)}{row('Account number', bank.accountNumber, true)}{row('IBAN', bank.iban, true)}{row('Amount', `${money(amount)} + delivery`)}</dl><img src={bank.qr} width={150} height={150} alt="Payment QR code" /></div>
+      <div className="fc-bank__in"><dl>{row('Bank', bank.bank)}{row('Account name', bank.accountName)}{row('Account number', bank.accountNumber, true)}{row('IBAN', bank.iban, true)}{row('Amount', money(amount))}</dl><img src={bank.qr} width={150} height={150} alt="Payment QR code" /></div>
     </div>
   );
 }

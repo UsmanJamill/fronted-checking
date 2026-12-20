@@ -11,7 +11,7 @@ npm install
 npm run dev      # http://localhost:3000
 ```
 
-For production: `npm run build`, then `npm run start`. Set `SITE_URL` (for example `https://example.com`) so `/sitemap.xml` uses your address.
+For production: `npm run build`, then `npm run start`. Set `SITE_URL` (for example `https://example.com`) to your real address. The sitemap and the photos in shared links need it.
 
 ## Where things are
 
@@ -38,8 +38,8 @@ Edit `src/data/products/products.json` (prices, titles, stock, images) and `deta
 
 ## What needs a real backend
 
-- **Orders and payment.** The order form at `/checkout` checks the customer's details, then opens WhatsApp or their email app with the order written out. The customer still has to press Send. Orders do not reach a database, and no payment is checked.
-- **Customer accounts.** `/account` is a sample account. Orders and profile details are only saved in the customer's own browser.
+- **Orders and payment.** The order form at `/checkout` checks the customer's details, opens WhatsApp or their email app with the order written out, then shows a confirmation page. The customer still has to press Send. Orders do not reach a database, and no payment is checked.
+- **Customer accounts.** The "Continue with Google" button is not connected, and `/account` is a sample account. Orders and profile details are only saved in the customer's own browser.
 - **Contact and product questions.** These open the visitor's own email app.
 - **Shipping rates and live stock.** Delivery is arranged with the customer.
 

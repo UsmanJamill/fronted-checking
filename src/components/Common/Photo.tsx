@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useRef, useState, type ComponentProps, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type CSSProperties } from 'react';
 
 const state = (ready: boolean) => (ready ? 'lazyloadt4sed' : 'lazyloadt4sing');
 
@@ -23,6 +23,6 @@ export function BgPhoto({ src, className = '', style }: { src: string; className
 /** Normal image inside a box that shows the loading sign until the image has arrived. */
 export function BoxPhoto({ box = '', boxStyle, as: Box = 'div', className = '', ...img }: ComponentProps<'img'> & { box?: string; boxStyle?: CSSProperties; as?: 'div' | 'span' }) {
   const el = useRef<HTMLImageElement>(null), [done, setDone] = useState<unknown>(null), ready = done === img.src, end = () => setDone(img.src);
-  useEffect(() => { if (el.current?.complete) setDone(img.src); }, [img.src]); // already in the browser's cache
+  useLayoutEffect(() => { if (el.current?.complete) setDone(img.src); }, [img.src]); // already in the browser's cache
   return <Box className={`${box} nt_bg_lz ${state(ready)}`} style={boxStyle}><img ref={el} {...img} className={`${className} lazyloadt4sed`} style={{ opacity: ready ? undefined : 0 }} onLoad={end} onError={end} /></Box>;
 }

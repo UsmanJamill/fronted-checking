@@ -1,25 +1,25 @@
 'use client';
-import { useEffect, useRef, useState, type MouseEvent } from 'react';
-import { thumb } from '@/lib/format';
-import type { Product } from '@/lib/types';
+import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
+import { galleryFor, thumb } from '@/lib/format';
+import type { Product, Variant } from '@/lib/types';
 import { BgPhoto, BoxPhoto } from '../Common/Photo';
 import { Carousel, type CarouselHandle } from '../Common/Carousel';
 import { Lightbox } from './Lightbox';
 
 /** Main slider, thumbnails, hover zoom (beside the image on desktop) and full-screen view. */
-export function ProductGallery({ product: p, imageId, badge, quick = false }: { product: Product; imageId: number | null; badge: React.ReactNode; quick?: boolean }) {
+export function ProductGallery({ product: p, variant, badge, quick = false }: { product: Product; variant: Variant; badge: React.ReactNode; quick?: boolean }) {
   const main = useRef<CarouselHandle>(null), thumbs = useRef<CarouselHandle>(null);
   const [at, setAt] = useState(0), [full, setFull] = useState(false), [zoom, setZoom] = useState<{ x: number; y: number } | null>(null);
-  useEffect(() => { const i = p.images.findIndex(x => x.id === imageId); if (i >= 0) main.current?.go(i); }, [imageId, p]);
+  const images = useMemo(() => galleryFor(p, variant), [p, variant]), first = images[0]?.id;
+  useEffect(() => { main.current?.go(0); }, [first]); // a new colour starts at its own photo
   useEffect(() => { thumbs.current?.go(at - 1); setZoom(null); }, [at]);
-  const img = p.images[at] ?? p.images[0];
+  const img = images[at] ?? images[0];
   const move = (e: MouseEvent<HTMLElement>) => {
     if (quick || innerWidth < 1025 || !matchMedia('(hover: hover)').matches || (e.target as HTMLElement).closest('button')) return setZoom(null);
     const b = e.currentTarget.getBoundingClientRect(); setZoom({ x: ((e.clientX - b.left) / b.width) * 100, y: ((e.clientY - b.top) / b.height) * 100 });
   };
-  const tallest = Math.min(1.1, Math.max(...p.images.map(x => x.r)));
-  const slides = p.images.map((x, i) => <div key={x.id} className="img_ptw p_ptw js-sl-item p-item sp-pr-gallery__img w__100"><BoxPhoto box="pr oh" boxStyle={{ paddingTop: `${x.r * 100}%` }} src={thumb(x.src, 1080)} alt={`${p.title}${i ? `, view ${i + 1}` : ''}`} className="w__100 t4s-media-img" loading={i ? 'lazy' : 'eager'} draggable={false} /></div>);
-  if (quick) return <div className="pr oh"><div className="images"><Carousel ref={main} loop dots arrows className="product-images-slider tc equal_nt nt_slider nt_carousel_qv p-thumb_qv nt_contain ratio_imgtrue position_8">{p.images.map(x => <div key={x.id} className="js-sl-item q-item w__100"><BgPhoto className="fc-contain" src={thumb(x.src, 1080)} style={{ paddingTop: `${tallest * 100}%` }} /></div>)}</Carousel></div>{badge}</div>;
+  const slides = images.map((x, i) => <div key={x.id} className="img_ptw p_ptw js-sl-item p-item sp-pr-gallery__img w__100"><BoxPhoto box="pr oh" boxStyle={{ paddingTop: '100%' }} src={thumb(x.src, 1080)} alt={`${p.title}${i ? `, view ${i + 1}` : ''}`} className="w__100 t4s-media-img fc-fit" loading={i ? 'lazy' : 'eager'} draggable={false} /></div>);
+  if (quick) return <div className="pr oh"><div className="images"><Carousel ref={main} loop dots arrows className="product-images-slider tc equal_nt nt_slider nt_carousel_qv p-thumb_qv nt_contain ratio_imgtrue position_8">{images.map(x => <div key={x.id} className="js-sl-item q-item w__100"><BgPhoto className="fc-contain" src={thumb(x.src, 1080)} style={{ paddingTop: '100%' }} /></div>)}</Carousel></div>{badge}</div>;
   return (
     <div className="row theiaStickySidebar">
       <div className="col-12 col_thumb">
@@ -29,11 +29,11 @@ export function ProductGallery({ product: p, imageId, badge, quick = false }: { 
         {badge}
         <div className="p_group_btns pa flex"><button type="button" className="br__40 tc flex al_center fl_center bghp_ show_btn_pr_gallery ttip_nt tooltip_top_left" onClick={() => setFull(true)}><i className="las la-expand-arrows-alt" /><span className="tt_txt">Click to enlarge</span></button></div>
       </div>
-      {p.images.length > 1 && <div className="col-12 col_nav nav_medium"><Carousel ref={thumbs} className="p-nav ratio_imgtrue row equal_nt nt_contain position_8 nt_slider pr_carousel p-nav-ready" cellClass="col-3 fc-nav-cell">
-        {p.images.map((x, i) => <div key={x.id} role="button" tabIndex={0} aria-label={`Show image ${i + 1}`} aria-current={i === at} className={`n-item js-sl-item${i === at ? ' is-nav-selected' : ''}`} onClick={() => main.current?.go(i)} onKeyDown={e => e.key === 'Enter' && main.current?.go(i)}><BoxPhoto box="pr oh" boxStyle={{ paddingTop: `${x.r * 100}%` }} className="t4s-media-img" src={thumb(x.src, 256)} alt="" draggable={false} /></div>)}
+      {images.length > 1 && <div className="col-12 col_nav nav_medium"><Carousel ref={thumbs} className="p-nav ratio_imgtrue row equal_nt nt_contain position_8 nt_slider pr_carousel p-nav-ready" cellClass="col-3 fc-nav-cell">
+        {images.map((x, i) => <div key={x.id} role="button" tabIndex={0} aria-label={`Show image ${i + 1}`} aria-current={i === at} className={`n-item js-sl-item${i === at ? ' is-nav-selected' : ''}`} onClick={() => main.current?.go(i)} onKeyDown={e => e.key === 'Enter' && main.current?.go(i)}><BoxPhoto box="pr oh" boxStyle={{ paddingTop: '100%' }} className="t4s-media-img fc-fit" src={thumb(x.src, 256)} alt="" draggable={false} /></div>)}
       </Carousel></div>}
       {zoom && <div className="fc-zoom" aria-hidden style={{ backgroundImage: `url("${img.src}")`, backgroundPosition: `${zoom.x}% ${zoom.y}%` }} />}
-      {full && <Lightbox images={p.images} start={at} title={p.title} onClose={i => { setFull(false); main.current?.go(i); }} />}
+      {full && <Lightbox images={images} start={at} title={p.title} onClose={i => { setFull(false); main.current?.go(i); }} />}
     </div>
   );
 }

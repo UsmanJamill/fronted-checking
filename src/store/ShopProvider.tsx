@@ -1,5 +1,6 @@
 'use client';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { mainPhoto } from '@/lib/format';
 import type { CartLine, Order, Product, Profile, Variant } from '@/lib/types';
 
 export type Panel = 'cart' | 'search' | 'menu' | null;
@@ -49,7 +50,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
     setS(old => {
       const o = replace === undefined ? old : { ...old, cart: old.cart.filter(l => l.variantId !== replace) };
       const line = o.cart.find(l => l.variantId === v.id);
-      const image = (p.images.find(i => i.id === v.image) ?? p.images[0])?.src ?? '';
+      const image = mainPhoto(p, v)?.src ?? '';
       const cart = line ? o.cart.map(l => (l === line ? { ...l, qty: l.qty + qty } : l))
         : [...o.cart, { variantId: v.id, handle: p.handle, title: p.title, variant: p.option ? v.title : '', option: p.option ?? '', price: v.price, compare: v.compare, image, qty }];
       return { ...o, cart };

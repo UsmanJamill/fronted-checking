@@ -176,3 +176,7 @@ select { padding-right: 44px !important; background: #fff url("data:image/svg+xm
 
 /* sign shown while a photo is downloading */
 .nt_bg_lz { position: relative; } .pa.nt_bg_lz { position: absolute; } .nt_bg_lz.lazyloadt4sing::before { background-image: url(data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22100px%22%20height%3D%22100px%22%20viewBox%3D%220%200%20100%20100%22%20preserveAspectRatio%3D%22xMidYMid%22%3E%3Cpath%20fill%3D%22none%22%20d%3D%22M24.3%2C30C11.4%2C30%2C5%2C43.3%2C5%2C50s6.4%2C20%2C19.3%2C20c19.3%2C0%2C32.1-40%2C51.4-40%20C88.6%2C30%2C95%2C43.3%2C95%2C50s-6.4%2C20-19.3%2C20C56.4%2C70%2C43.6%2C30%2C24.3%2C30z%22%20stroke%3D%22%23ff781f%22%20stroke-width%3D%222%22%20stroke-dasharray%3D%22205.271142578125%2051.317785644531256%22%3E%3Canimate%20attributeName%3D%22stroke-dashoffset%22%20calcMode%3D%22linear%22%20values%3D%220%3B256.58892822265625%22%20keyTimes%3D%220%3B1%22%20dur%3D%221%22%20begin%3D%220s%22%20repeatCount%3D%22indefinite%22%2F%3E%3C%2Fpath%3E%3C%2Fsvg%3E); } .nt_bg_lz > img { transition: opacity .3s; } .fc-cat .nt_bg_lz::before { background-size: 40px; }
+
+/* photos sit in a square; other shapes are shown whole on white */
+.nt_bg_lz.fc-contain.lazyloadt4sed { background-color: #fff; } .t4s-media-img.fc-fit { object-fit: contain; } .swatch__value, .swatch__value_pr { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .18); }
+.fc-cats .nt_bg_lz { background-color: var(--fc-tint); }

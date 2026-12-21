@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import { discount, money, thumb } from '@/lib/format';
+import { discount, mainPhoto, money, thumb } from '@/lib/format';
 import type { Product } from '@/lib/types';
 import { useShop } from '@/store/ShopProvider';
 import { Quantity } from '../Cart/CartParts';
@@ -23,12 +23,12 @@ export function ProductView({ product: p, description, crumb }: { product: Produ
     const f = () => setStuck(!!form.current && form.current.getBoundingClientRect().bottom < 0);
     f(); addEventListener('scroll', f, { passive: true }); return () => removeEventListener('scroll', f);
   }, []);
-  const off = discount(v), chosen = p.images.find(i => i.id === v.image) ?? p.images[0];
+  const off = discount(v), chosen = mainPhoto(p, v);
   return (
     <div className="shopify-section id_pr_summary"><div className="sp-single sp-single-4 des_pr_layout_1">
       <div className="bgbl pt__20 pb__20 lh__1 breadcrumb_pr_wrap"><div className="container"><div className="row al_center"><div className="col"><nav className="sp-breadcrumb" aria-label="Breadcrumb"><Link href="/" className="dib">Home</Link><i className="facl facl-angle-right" />{crumb && <><Link href={crumb.href} className="dib">{crumb.title}</Link><i className="facl facl-angle-right" /></>}{p.title}</nav></div></div></div></div>
       <div className="container container_cat cat_default sticky_des_false"><div className="row product mt__40"><div className="col-md-12 col-12 thumb_bottom"><div className="row mb__50 pr_sticky_content">
-        <div className="col-md-6 col-12 pr product-images img_action_zoom pr_sticky_img"><ProductGallery product={p} imageId={p.option ? v.image : null} badge={<Badge off={off} soldOut={!v.available} />} /></div>
+        <div className="col-md-6 col-12 pr product-images img_action_zoom pr_sticky_img"><ProductGallery product={p} variant={v} badge={<Badge off={off} soldOut={!v.available} />} /></div>
         <div className="col-md-6 col-12 product-infors pr_sticky_su"><div className="theiaStickySidebar"><div id="shopify-section-pr_summary" className="shopify-section summary entry-summary mt__30 sp-tabs">
           <h1 className="product_title entry-title" style={{ fontSize: 30 }}>{p.title}</h1>
           <div className="flex wrap fl_between al_center price-review"><p className="price_range"><PriceParts price={v.price} compare={v.compare} /></p></div>

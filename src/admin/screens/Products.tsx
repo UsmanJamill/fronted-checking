@@ -6,7 +6,8 @@ import { useState, type FormEvent } from 'react';
 import { money } from '@/lib/format';
 import { useAdmin } from '../AdminProvider';
 import type { AProduct, AVariant } from '../types';
-import { Card, Confirm, Empty, Field, Head, PhotoGrid, RichText, SearchField, Select, Tabs, Toggle } from '../ui';
+import { Card, Confirm, Empty, Field, Head, OptionLook, PhotoGrid, RichText, SearchField, Select, Tabs, Toggle } from '../ui';
+import { Grip, SortItem, SortList } from '../ui/Sort';
 import { LOW, pic, stockOf, uid } from '../util';
 
 const VIEWS = ['All', 'Low stock', 'Out of stock', 'Hidden'] as const;
@@ -28,7 +29,7 @@ export function Products() {
   );
 }
 
-const blank = (): AVariant => ({ id: uid(), name: '', price: 0, old: 0, stock: 0, sku: '' });
+const blank = (): AVariant => ({ id: uid(), name: '', price: 0, old: 0, stock: 0, sku: '', swatch: '', photos: [] });
 const slug = (s: string) => s.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 export function ProductEditor({ id }: { id?: string }) {
@@ -51,16 +52,18 @@ function Editor({ start }: { start?: AProduct }) {
     const next = { ...p, id: key, title: p.title.trim() };
     if (save({ products: start ? data.products.map(x => (x.id === start.id ? next : x)) : [next, ...data.products] }, start ? 'Product saved' : 'Product added') && !start) router.replace(`/admin/products/${key}`);
   };
-  const row = (v: AVariant, i: number) => <div className={many ? 'variant' : ''} key={v.id}>{many && <div className="variant__head"><Field label={`${p.option} name`} value={v.name} placeholder={p.option === 'Color' ? 'Black' : 'With side table'} error={errors[`name${i}`]} onChange={e => setV(i, { name: e.target.value })} /><button type="button" className="icon" aria-label={`Remove ${v.name || 'option'}`} disabled={p.variants.length === 1} onClick={() => set({ variants: p.variants.filter((_, k) => k !== i) })}><Trash2 size={18} /></button></div>}
-    <div className="grid4"><Field label="Price (PKR)" inputMode="numeric" value={v.price || ''} error={errors[`price${i}`]} onChange={e => setV(i, { price: number(e.target.value) })} /><Field label="Old price" inputMode="numeric" value={v.old || ''} error={errors[`old${i}`]} hint="Shown crossed out" onChange={e => setV(i, { old: number(e.target.value) })} /><Field label="Stock" inputMode="numeric" value={v.stock} onChange={e => setV(i, { stock: number(e.target.value) })} /><Field label="SKU" value={v.sku} onChange={e => setV(i, { sku: e.target.value })} /></div></div>;
+  const addPhoto = (i: number, src: string) => setP(o => ({ ...o, images: o.images.includes(src) ? o.images : [...o.images, src], variants: o.variants.map((v, k) => (k === i && !v.photos.includes(src) ? { ...v, photos: [...v.photos, src] } : v)) }));
+  const row = (v: AVariant, i: number) => <SortItem as="div" id={v.id} className={many ? 'variant' : ''} key={v.id}>{many && <div className="variant__head"><Grip name={v.name || p.option} /><Field label={`${p.option} name`} value={v.name} placeholder={p.option === 'Color' ? 'Black' : 'With side table'} error={errors[`name${i}`]} onChange={e => setV(i, { name: e.target.value })} /><button type="button" className="icon" aria-label={`Remove ${v.name || 'option'}`} disabled={p.variants.length === 1} onClick={() => set({ variants: p.variants.filter((_, k) => k !== i) })}><Trash2 size={18} /></button></div>}
+    {many && <OptionLook option={p.option} name={v.name} swatch={v.swatch} photos={v.photos} images={p.images} onSwatch={swatch => setV(i, { swatch })} onPhotos={photos => setV(i, { photos })} onNew={src => addPhoto(i, src)} />}
+    <div className="grid4"><Field label="Price (PKR)" inputMode="numeric" value={v.price || ''} error={errors[`price${i}`]} onChange={e => setV(i, { price: number(e.target.value) })} /><Field label="Old price" inputMode="numeric" value={v.old || ''} error={errors[`old${i}`]} hint="Shown crossed out" onChange={e => setV(i, { old: number(e.target.value) })} /><Field label="Stock" inputMode="numeric" value={v.stock} onChange={e => setV(i, { stock: number(e.target.value) })} /><Field label="SKU" value={v.sku} onChange={e => setV(i, { sku: e.target.value })} /></div></SortItem>;
   return (
     <form onSubmit={submit} noValidate><Link className="back" href="/admin/products"><ArrowLeft size={18} />Products</Link>
       <Head title={start ? start.title : 'Add product'}><button type="submit" className="btn">Save product</button></Head>
       <div className="cols is-order"><div>
           <Card title="Details"><Field label="Product name" value={p.title} error={errors.title} onChange={e => set({ title: e.target.value })} /><RichText label="Description" value={p.html} onChange={html => set({ html })} /></Card>
-          <Card title="Photos"><PhotoGrid images={p.images} onChange={change => setP(o => ({ ...o, images: change(o.images) }))} />{errors.images && <span className="err" role="alert">{errors.images}</span>}</Card>
-          <Card title="Price and stock"><Select label="Does this product have options?" value={p.option} options={[['', 'No, one version only'], ['Color', 'Yes, different colours'], ['Style', 'Yes, different styles'], ['Size', 'Yes, different sizes'], ['Material', 'Yes, different materials']]} onChange={e => { const option = e.target.value; set({ option, variants: option ? p.variants : [{ ...p.variants[0], name: '' }] }); }} />
-            {p.variants.map(row)}{many && <button type="button" className="btn is-line" onClick={() => set({ variants: [...p.variants, { ...blank(), price: p.variants[0].price, old: p.variants[0].old }] })}><Plus size={18} />Add {p.option === 'Color' ? 'colour' : p.option.toLowerCase()}</button>}</Card></div>
+          <Card title="Photos"><PhotoGrid images={p.images} tags={src => (many ? p.variants.filter(v => v.photos.includes(src)).map(v => ({ name: v.name || p.option, swatch: v.swatch })) : [])} onSwap={(from, to) => setP(o => ({ ...o, images: o.images.map(x => (x === from ? to : x)), variants: o.variants.map(v => ({ ...v, photos: v.photos.map(x => (x === from ? to : x)) })) }))} onChange={change => setP(o => { const images = change(o.images); return { ...o, images, variants: o.variants.map(v => ({ ...v, photos: v.photos.filter(x => images.includes(x)) })) }; })} />{errors.images && <span className="err" role="alert">{errors.images}</span>}</Card>
+          <Card title="Price and stock"><Select label="Does this product have options?" value={p.option} options={[['', 'No, one version only'], ['Color', 'Yes, different colours'], ['Style', 'Yes, different styles'], ['Size', 'Yes, different sizes'], ['Material', 'Yes, different materials']]} onChange={e => { const option = e.target.value; set({ option, variants: option ? p.variants : [{ ...p.variants[0], name: '', swatch: '', photos: [] }] }); }} />
+            <SortList as="div" items={p.variants} id={v => v.id} onChange={variants => set({ variants })}>{row}</SortList>{many && <button type="button" className="btn is-line" onClick={() => set({ variants: [...p.variants, { ...blank(), price: p.variants[0].price, old: p.variants[0].old }] })}><Plus size={18} />Add {p.option === 'Color' ? 'colour' : p.option.toLowerCase()}</button>}</Card></div>
         <div><Card title="On the website"><Toggle label={p.visible ? 'Shown' : 'Hidden'} hint="Hidden products cannot be found or ordered." checked={p.visible} onChange={visible => set({ visible })} /></Card>
           <Card title="Categories"><div className="checks">{data.categories.map(c => <label key={c.id}><input type="checkbox" checked={p.categories.includes(c.id)} onChange={e => set({ categories: e.target.checked ? [...p.categories, c.id] : p.categories.filter(x => x !== c.id) })} />{c.title}</label>)}</div></Card>
           {start && <button type="button" className="link is-danger" onClick={() => setAsking(true)}>Delete this product</button>}</div></div>

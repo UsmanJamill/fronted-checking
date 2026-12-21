@@ -4,6 +4,7 @@ import nav from '@/data/navigation/navigation.json';
 import pages from '@/data/pages.json';
 import payment from '@/data/payment.json';
 import { allCollections, allProducts, collectionProducts, getDescription, getProduct } from '@/lib/catalog';
+import { linkedPhotos } from '@/lib/format';
 import type { Seed } from './types';
 
 const name = (s: string) => s.charAt(0) + s.slice(1).toLowerCase();
@@ -15,7 +16,7 @@ export function seed(): Seed {
   return {
     products: allProducts().map((p, n) => ({
       id: p.handle, title: p.title, html: getDescription(p.handle), categories: cats.filter(c => inCat.get(c.handle)!.has(p.handle)).map(c => c.handle), option: p.option ?? '', visible: true, created: p.created, images: p.images.map(i => i.src),
-      variants: p.variants.map((v, i) => ({ id: String(v.id), name: p.option ? v.title : '', price: v.price, old: v.compare > v.price ? v.compare : 0, sku: v.sku, stock: v.available ? [12, 3, 8, 20, 0, 15, 2, 9][(n * 3 + i) % 8] : 0 })),
+      variants: p.variants.map((v, i) => ({ id: String(v.id), name: p.option ? v.title : '', price: v.price, old: v.compare > v.price ? v.compare : 0, sku: v.sku, swatch: v.swatch ?? '', photos: linkedPhotos(v).flatMap(id => p.images.find(x => x.id === id)?.src ?? []), stock: v.available ? [12, 3, 8, 20, 0, 15, 2, 9][(n * 3 + i) % 8] : 0 })),
     })),
     categories: home.categories.flatMap(({ collection }) => { const c = cats.find(x => x.handle === collection); return c ? [{ id: c.handle, title: c.title, image: picture.get(c.handle) ?? '', visible: true }] : []; }),
     banners: home.slides.map((s, i) => ({ id: `banner-${i + 1}`, image: s.desktop, mobile: s.mobile, link: s.href, visible: true })),

@@ -1,9 +1,10 @@
 'use client';
-import { Bold, Heading2, ImagePlus, List, Search, X } from 'lucide-react';
+import { Bold, Check, Crop, Heading2, ImagePlus, List, Search, X } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type ComponentProps, type DragEvent, type ReactNode } from 'react';
 import { useAdmin } from '../AdminProvider';
 import type { Status } from '../types';
 import { pic, readPhoto } from '../util';
+import { useCrop, type Shape } from './Crop';
 import { SortItem, SortList } from './Sort';
 
 export function Head({ title, text, children }: { title: string; text?: string; children?: ReactNode }) {
@@ -30,10 +31,11 @@ export function SearchField({ value, onChange, label }: { value: string; onChang
 export function Tabs<T extends string>({ items, value, onChange, label }: { items: readonly (T | [T, number])[]; value: T; onChange: (v: T) => void; label: string }) {
   return <div className="tabs" role="group" aria-label={label}>{items.map(i => { const [t, n] = Array.isArray(i) ? i : [i, undefined]; return <button key={t} type="button" aria-pressed={t === value} onClick={() => onChange(t)}>{t}{n !== undefined && <span>{n}</span>}</button>; })}</div>;
 }
+const stack: object[] = [];
 export function Modal({ title, onClose, children, wide }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean }) {
   const box = useRef<HTMLDivElement>(null), close = useRef(onClose);
   useEffect(() => { close.current = onClose; });
-  useEffect(() => { const back = document.activeElement as HTMLElement | null, f = (e: KeyboardEvent) => { if (e.key === 'Escape') close.current(); }; box.current?.focus(); addEventListener('keydown', f); document.documentElement.classList.add('lock'); return () => { removeEventListener('keydown', f); document.documentElement.classList.remove('lock'); back?.focus?.(); }; }, []);
+  useEffect(() => { const back = document.activeElement as HTMLElement | null, me = {}, f = (e: KeyboardEvent) => { if (e.key === 'Escape' && stack.at(-1) === me) close.current(); }; stack.push(me); box.current?.focus(); addEventListener('keydown', f); document.documentElement.classList.add('lock'); return () => { stack.splice(stack.indexOf(me), 1); removeEventListener('keydown', f); if (!stack.length) document.documentElement.classList.remove('lock'); back?.focus?.(); }; }, []);
   return <div className="veil" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}><div ref={box} tabIndex={-1} className={`modal${wide ? ' is-wide' : ''}`} role="dialog" aria-modal="true" aria-label={title}><div className="modal__head"><h2>{title}</h2><button type="button" className="icon" aria-label="Close" onClick={onClose}><X /></button></div>{children}</div></div>;
 }
 export function Confirm({ title, text, action, onYes, onNo }: { title: string; text: string; action: string; onYes: () => void; onNo: () => void }) {
@@ -52,20 +54,35 @@ function useReader(max?: number) {
   return { busy, read };
 }
 
-/** One photo: click to choose it or drop it from the computer. */
-export function Photo({ label, value, onChange, shape = 'square', max, hint }: { label: string; value: string; onChange: (src: string) => void; shape?: 'square' | 'wide' | 'tall'; max?: number; hint?: string }) {
-  const id = useId(), { busy, read } = useReader(max), take = (f: File[]) => void read(f.slice(0, 1), onChange), { over, drop } = useFileDrop(take);
-  return <div className="field photo"><span className="lab">{label}</span><label htmlFor={id} {...drop} className={`drop is-${shape}${over ? ' is-over' : ''}`}>{value ? <img src={pic(value, 640)} alt="" /> : <ImagePlus size={28} aria-hidden />}<span>{over ? 'Drop it here' : busy ? 'Loading…' : value ? 'Change photo' : 'Click or drop a photo'}</span></label><input id={id} className="sr" type="file" accept={TYPES} aria-label={label} onChange={e => { take([...(e.target.files ?? [])]); e.target.value = ''; }} />{hint && <small>{hint}</small>}</div>;
+/** One photo: click to choose it or drop it from the computer. With `crop`, the crop box opens for other shapes. */
+export function Photo({ label, value, onChange, shape = 'square', max, hint, crop: size }: { label: string; value: string; onChange: (src: string) => void; shape?: 'square' | 'wide' | 'tall'; max?: number; hint?: string; crop?: Shape }) {
+  const id = useId(), reader = useReader(max), cropper = useCrop(size ?? { w: 1, h: 1 }), busy = reader.busy || cropper.busy, take = (f: File[]) => void (size ? cropper.crop(f.slice(0, 1), onChange) : reader.read(f.slice(0, 1), onChange)), { over, drop } = useFileDrop(take);
+  return <div className="field photo"><span className="lab">{label}</span><label htmlFor={id} {...drop} className={`drop is-${shape}${size?.round ? ' is-round' : ''}${over ? ' is-over' : ''}`}>{value ? <img src={pic(value, 640)} alt="" /> : <ImagePlus size={28} aria-hidden />}<span>{over ? 'Drop it here' : busy ? 'Loading…' : value ? 'Change photo' : 'Click or drop a photo'}</span></label><input id={id} className="sr" type="file" accept={TYPES} aria-label={label} onChange={e => { take([...(e.target.files ?? [])]); e.target.value = ''; }} />{value && size && <button type="button" className="link photo__adjust" onClick={() => void cropper.crop([value], onChange)}>Adjust photo</button>}{hint && <small>{hint}</small>}{cropper.dialog}</div>;
 }
 
-/** A product's photos: drop files in, drag to reorder. The first one is the main photo. */
-export function PhotoGrid({ images, onChange }: { images: string[]; onChange: (change: (now: string[]) => string[]) => void }) {
-  const id = useId(), { busy, read } = useReader(), take = (f: File[]) => void read(f, src => onChange(now => (now.includes(src) ? now : [...now, src]))), { over, drop } = useFileDrop(take);
+export const SQUARE: Shape = { w: 1000, h: 1000, fit: true };
+/** A product's photos: drop files in, drag to reorder, adjust or remove. The first one is the main photo. */
+export function PhotoGrid({ images, tags, onChange, onSwap }: { images: string[]; /** names of the options each photo is linked to */ tags: (src: string) => { name: string; swatch: string }[]; onChange: (change: (now: string[]) => string[]) => void; onSwap: (from: string, to: string) => void }) {
+  const id = useId(), { crop, busy, dialog } = useCrop(SQUARE), take = (f: File[]) => void crop(f, src => onChange(now => (now.includes(src) ? now : [...now, src]))), { over, drop } = useFileDrop(take);
   return (
     <div className={`photozone${over ? ' is-over' : ''}`} {...drop}><p className="muted">Drop photos here from your computer. Drag a photo to move it; the first one is the main photo.</p>
       <SortList grid as="div" className="photos" items={images} id={x => x} onChange={next => onChange(() => next)} after={<div className="photo"><label htmlFor={id} className="drop"><ImagePlus size={30} aria-hidden /><span>{busy ? 'Loading…' : 'Add photos'}</span></label><input id={id} className="sr" type="file" multiple accept={TYPES} aria-label="Add photos" onChange={e => { take([...(e.target.files ?? [])]); e.target.value = ''; }} /></div>}>
-        {(src, i) => <div className="shotbox" key={src}><SortItem as="div" id={src} className="shot" whole name={`Photo ${i + 1}, drag to move`}><img src={pic(src, 384)} alt={`Photo ${i + 1}`} draggable={false} /></SortItem>{i === 0 && <span className="shot__main">Main photo</span>}<button type="button" className="icon shot__x" aria-label={`Remove photo ${i + 1}`} onClick={() => onChange(now => now.filter(x => x !== src))}><X size={17} /></button></div>}
-      </SortList>{over && <div className="photozone__hint">Drop your photos here</div>}</div>
+        {(src, i) => <div className="shotbox" key={src}><SortItem as="div" id={src} className="shot" whole name={`Photo ${i + 1}, drag to move`}><img src={pic(src, 384)} alt={`Photo ${i + 1}`} draggable={false} /></SortItem>{i === 0 && <span className="shot__main">Main photo</span>}<span className="shot__tags">{tags(src).map(t => (t.swatch ? <Dot key={t.name} value={t.swatch} title={t.name} /> : <em key={t.name}>{t.name}</em>))}</span><button type="button" className="icon shot__x" aria-label={`Remove photo ${i + 1}`} onClick={() => onChange(now => now.filter(x => x !== src))}><X size={17} /></button><button type="button" className="icon shot__edit" aria-label={`Adjust photo ${i + 1}`} onClick={() => void crop([src], to => onSwap(src, to))}><Crop size={16} /></button></div>}
+      </SortList>{over && <div className="photozone__hint">Drop your photos here</div>}{dialog}</div>
+  );
+}
+
+/** Small circle in a colour, or with a picture of the material. */
+export const Dot = ({ value, title }: { value: string; title?: string }) => <i className="dot" title={title} style={{ background: value.startsWith('#') ? value : value ? `url("${pic(value, 96)}") center / cover` : undefined }} />;
+
+/** Colour circle and photos of one option. */
+export function OptionLook({ option, name, swatch, photos, images, onSwatch, onPhotos, onNew }: { option: string; name: string; swatch: string; photos: string[]; images: string[]; onSwatch: (v: string) => void; onPhotos: (v: string[]) => void; onNew: (src: string) => void }) {
+  const id = useId(), texture = useCrop({ w: 160, h: 160 }), shot = useCrop(SQUARE), what = name.trim() || 'this one', flat = swatch.startsWith('#'), circle = option === 'Color' || option === 'Material';
+  return (
+    <div className="look">{circle && <div className="look__swatch"><Dot value={swatch} /><div><label htmlFor={`${id}c`} className="lab">Circle on the website</label><div className="row"><input id={`${id}c`} type="color" aria-label={`Colour of ${what}`} value={flat ? swatch : '#cccccc'} onChange={e => onSwatch(e.target.value)} /><span className="muted">or</span><label className="link" htmlFor={`${id}t`}>use a photo of the material</label><input id={`${id}t`} className="sr" type="file" accept={TYPES} aria-label={`Material photo of ${what}`} onChange={e => { void texture.crop([...(e.target.files ?? [])].slice(0, 1), onSwatch); e.target.value = ''; }} /></div></div></div>}
+      <span className="lab">Photos of {what}</span><div className="look__photos">{images.map((src, i) => { const on = photos.includes(src); return <button key={src} type="button" aria-pressed={on} aria-label={`Photo ${i + 1} shows ${what}`} onClick={() => onPhotos(on ? photos.filter(x => x !== src) : [...photos, src])}><img src={pic(src, 128)} alt="" />{on && <b><Check size={14} /></b>}</button>; })}
+        <label className="look__add" htmlFor={`${id}p`}><ImagePlus size={20} aria-hidden /><span>{shot.busy ? 'Loading…' : 'New'}</span></label><input id={`${id}p`} className="sr" type="file" multiple accept={TYPES} aria-label={`New photo of ${what}`} onChange={e => { void shot.crop([...(e.target.files ?? [])], onNew); e.target.value = ''; }} /></div>
+      <small>{photos.length ? `Choosing ${what} on the website shows ${photos.length === 1 ? 'this photo' : `these ${photos.length} photos`} first.` : `No photo chosen, so the photo will not change when a customer picks ${what}.`}</small>{texture.dialog}{shot.dialog}</div>
   );
 }
 

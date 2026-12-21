@@ -14,12 +14,15 @@ export const waLink = (phone: string, text: string) => `https://wa.me/${waNumber
 /** Own pictures go through the resizer; freshly uploaded ones are used as they are. */
 export const pic = (src: string, w = 256) => (!src || src.startsWith('data:') || src.endsWith('.svg') ? src : `/_next/image?url=${encodeURIComponent(src)}&w=${w}&q=75`);
 
-/** Shrinks an uploaded photo so it fits in the browser's storage. */
-export function readPhoto(file: File, max = 900): Promise<string> {
+/** Opens an uploaded file, or a photo the shop already has. */
+export function openPhoto(from: File | string): Promise<HTMLImageElement> {
   return new Promise((ok, bad) => {
-    if (!/^image\/(png|jpe?g|webp|gif|avif)$/.test(file.type)) return bad(new Error('Please choose a JPG, PNG or WebP photo.'));
-    const url = URL.createObjectURL(file), img = new Image();
-    img.onload = () => { const k = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); ok(c.toDataURL(file.type === 'image/png' ? 'image/webp' : 'image/jpeg', 0.82)); };
-    img.onerror = () => { URL.revokeObjectURL(url); bad(new Error('This photo could not be opened.')); }; img.src = url;
+    if (typeof from !== 'string' && !/^image\/(png|jpe?g|webp|gif|avif)$/.test(from.type)) return bad(new Error('Please choose a JPG, PNG or WebP photo.'));
+    const img = new Image(); img.onload = () => ok(img); img.onerror = () => bad(new Error('This photo could not be opened.')); img.src = typeof from === 'string' ? from : URL.createObjectURL(from);
   });
+}
+/** Keeps the photo's own shape (logo, QR code) but makes it small enough for the browser's storage. */
+export async function readPhoto(file: File, max = 900): Promise<string> {
+  const img = await openPhoto(file), k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k); c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height);
+  URL.revokeObjectURL(img.src); return c.toDataURL(file.type === 'image/png' ? 'image/webp' : 'image/jpeg', 0.82);
 }

@@ -1,5 +1,5 @@
 export interface ProductImage { id: number; src: string; /** height / width */ r: number }
-export interface Variant { id: number; title: string; price: number; compare: number; sku: string; available: boolean; image: number | null }
+export interface Variant { id: number; title: string; price: number; compare: number; sku: string; available: boolean; image: number | null; /** ids of the photos showing this option */ photos?: number[]; /** colour ("#5d6063") or a small picture for the option circle */ swatch?: string }
 export interface Product {
   id: number; handle: string; title: string; type: string; vendor: string; tags: string[]; created: string; text: string;
   option: string | null; images: ProductImage[]; variants: Variant[];

@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useState } from 'react';
-import { discount, isAvailable, slug, thumb } from '@/lib/format';
+import { discount, galleryFor, isAvailable, swatchStyle, thumb } from '@/lib/format';
 import type { Product } from '@/lib/types';
 import { useShop } from '@/store/ShopProvider';
 import { BgPhoto } from '../Common/Photo';
@@ -25,14 +25,14 @@ function Actions({ product: p, tip }: { product: Product; tip: string }) {
 export function ProductCard({ product: p, cols = 'col-lg-3 col-md-3 col-6', list = false }: { product: Product; cols?: string; list?: boolean }) {
   const [picked, setPicked] = useState<number | null>(null);
   const href = `/products/${p.handle}`, off = discount(p.variants[0]), stock = isAvailable(p);
-  const main = p.images.find(i => i.id === picked) ?? p.images[0], back = p.images[1];
-  const colours = p.option === 'Color' ? p.variants.filter((v, i, a) => a.findIndex(x => x.title === v.title) === i) : [];
+  const chosen = p.variants.find(v => v.id === picked), [main, back] = chosen ? galleryFor(p, chosen) : p.images;
+  const colours = p.option && p.variants.every(swatchStyle) ? p.variants : [];
   return (
     <div className={`${cols} pr_animated done mt__30 pr_grid_item${list ? ' pr_list_item' : ''} product nt_pr desgin__1`}><div className="product-inner pr">
       <div className="product-image pr oh lazyloadt4sed">
         {(off > 0 || !stock) && <span className="tc nt_labels pa pe_none cw">{!stock ? <span className="nt_label out_stock">Sold out</span> : <span className="onsale nt_label"><span>-{off}%</span></span>}</span>}
-        <Link className="db" href={href} prefetch={false} aria-label={p.title}><BgPhoto className="pr_lazy_img main-img nt_img_ratio" src={thumb(main.src, 640)} style={{ paddingTop: `${main.r * 100}%` }} /></Link>
-        {back && <div className="hover_img pa pe_none t__0 l__0 r__0 b__0 op__0"><BgPhoto className="pr_lazy_img back-img pa" src={thumb(back.src, 640)} style={{ paddingTop: `${back.r * 100}%` }} /></div>}
+        <Link className="db" href={href} prefetch={false} aria-label={p.title}><BgPhoto className="pr_lazy_img main-img nt_img_ratio fc-contain" src={thumb(main.src, 640)} style={{ paddingTop: '100%' }} /></Link>
+        {back && <div className="hover_img pa pe_none t__0 l__0 r__0 b__0 op__0"><BgPhoto className="pr_lazy_img back-img pa fc-contain" src={thumb(back.src, 640)} style={{ paddingTop: '100%' }} /></div>}
         <div className="hover_button op__0 tc pa flex column ts__03 des_btns_pr_1 has_sizelistt4_false has_2btnst4_pr"><Actions product={p} tip="ttip_nt tooltip_top_left" /></div>
       </div>
       <div className={`product-info${list ? '' : ' mt__15'}`}>
@@ -41,8 +41,8 @@ export function ProductCard({ product: p, cols = 'col-lg-3 col-md-3 col-6', list
           <CardPrice product={p} />
           {list && <div className="rte dn"><p className="mb__5">{p.text.length > 185 ? `${p.text.slice(0, 180)}...` : p.text}</p></div>}
           {colours.length > 1 && <div className="swatch__list_js swatch__list lh__1 nt_swatches_on_grid lazyloadt4sed">{colours.map((v, i) => (
-            <span key={v.id} role="button" tabIndex={0} aria-label={v.title} className={`nt_swatch_on_bg swatch__list--item pr ttip_nt ${i ? 'tooltip_top' : 'tooltip_top_right'}${picked && picked === v.image ? ' current__swatch' : ''}`} onClick={() => setPicked(v.image)} onKeyDown={e => e.key === 'Enter' && setPicked(v.image)}>
-              <span className="tt_txt">{v.title}</span><span className={`swatch__value bg_color_${slug(v.title)} lazyloadt4sed`} /></span>
+            <span key={v.id} role="button" tabIndex={0} aria-label={v.title} className={`nt_swatch_on_bg swatch__list--item pr ttip_nt ${i ? 'tooltip_top' : 'tooltip_top_right'}${picked === v.id ? ' current__swatch' : ''}`} onClick={() => setPicked(v.id)} onKeyDown={e => e.key === 'Enter' && setPicked(v.id)}>
+              <span className="tt_txt">{v.title}</span><span className="swatch__value lazyloadt4sed" style={swatchStyle(v)} /></span>
           ))}</div>}
         </div>
         {list && <div className="product-info__btns flex column mt__20"><Actions product={p} tip="ttip_nt_" /></div>}

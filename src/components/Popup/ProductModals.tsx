@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { discount, thumb } from '@/lib/format';
+import { discount, mainPhoto, thumb } from '@/lib/format';
 import type { Product } from '@/lib/types';
 import { useShop } from '@/store/ShopProvider';
 import { ContactForm } from '../Common/ContactForm';
@@ -34,7 +34,7 @@ function QuickView({ p, close }: { p: Product; close: () => void }) {
   const [v, setV] = useVariant(p);
   return (
     <div id="content_quickview"><div className="product-quickview single-product-content img_action_zoom kalles-quick-view-tt"><div className="row product-image-summary">
-      <div className="col-lg-7 col-md-6 col-12 product-images pr oh"><ProductGallery quick product={p} imageId={p.option ? v.image : null} badge={<Badge off={discount(v)} soldOut={!v.available} />} /></div>
+      <div className="col-lg-7 col-md-6 col-12 product-images pr oh"><ProductGallery quick product={p} variant={v} badge={<Badge off={discount(v)} soldOut={!v.available} />} /></div>
       <div className="col-lg-5 col-md-6 col-12 summary entry-summary pr"><div className="summary-inner gecko-scroll-quick"><div className="gecko-scroll-content-quick"><div id="shopify-section-pr_summary" className="shopify-section summary entry-summary">
         <h1 className="product_title entry-title tl" style={{ fontSize: 16 }}><Link href={`/products/${p.handle}`} onClick={close}>{p.title}</Link></h1>
         <div className="flex wrap fl_between al_center price-review"><p className="price_range"><PriceParts price={v.price} compare={v.compare} /></p></div>
@@ -48,7 +48,7 @@ function QuickView({ p, close }: { p: Product; close: () => void }) {
 
 function QuickShop({ p, close, replace }: { p: Product; close: () => void; replace?: number }) {
   const { cart } = useShop(), line = cart.find(l => l.variantId === replace);
-  const [v, setV] = useVariant(p, replace), img = p.images.find(i => i.id === v.image) ?? p.images[0], off = discount(v);
+  const [v, setV] = useVariant(p, replace), img = mainPhoto(p, v), off = discount(v);
   return (
     <div className="pp_qs" id="content_quickview"><div className="wrap_qs_pr buy_qs_true">
       <div className="qs_imgs_i row al_center mb__30"><div className="col-auto cl_pr_img"><div className="pr oh qs_imgs_wrap"><BgPhoto className="fc-contain" src={thumb(img.src, 256)} style={{ paddingTop: '100%' }} /></div></div>

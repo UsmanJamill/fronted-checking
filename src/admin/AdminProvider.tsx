@@ -47,11 +47,11 @@ export function AdminProvider({ seed, children }: { seed: Seed; children: ReactN
   }, [keep, alert]);
 
   useEffect(() => {
-    const read = () => { try { const s = JSON.parse(localStorage.getItem(KEY) ?? 'null'); return s?.v === VERSION ? s.data as AdminData : null; } catch { return null; } };
+    const read = () => { try { const s = JSON.parse(localStorage.getItem(KEY) ?? 'null'); if (s?.v !== VERSION) return null; const d = s.data as AdminData; for (const p of d.products) for (const v of p.variants) { const w = seed.products.find(x => x.id === p.id)?.variants.find(x => x.id === v.id); v.swatch ??= w?.swatch ?? ''; v.photos ??= w?.photos ?? []; } return d; } catch { return null; } };
     const saved = read() ?? fresh(); now.current = saved; setData(saved); setSignedIn(localStorage.getItem(SESSION) === '1'); setReady(true);
     const sync = (e: StorageEvent) => { if (e.key === SHOP && localStorage.getItem(SESSION) === '1') collect(); if (e.key === KEY) { const d = read(); if (d) { now.current = d; setData(d); } } if (e.key === SESSION) setSignedIn(e.newValue === '1'); };
     addEventListener('storage', sync); return () => removeEventListener('storage', sync);
-  }, [fresh, collect]);
+  }, [fresh, collect, seed]);
   useEffect(() => { if (ready && signedIn) collect(); }, [ready, signedIn, collect]);
 
   const value = useMemo<Admin>(() => ({

@@ -1,9 +1,10 @@
 'use client';
-import { ArrowDown, ArrowUp, Bold, Heading2, ImagePlus, List, Search, X } from 'lucide-react';
-import { useEffect, useId, useRef, useState, type ComponentProps, type ReactNode } from 'react';
+import { Bold, Heading2, ImagePlus, List, Search, X } from 'lucide-react';
+import { useEffect, useId, useRef, useState, type ComponentProps, type DragEvent, type ReactNode } from 'react';
 import { useAdmin } from '../AdminProvider';
 import type { Status } from '../types';
 import { pic, readPhoto } from '../util';
+import { SortItem, SortList } from './Sort';
 
 export function Head({ title, text, children }: { title: string; text?: string; children?: ReactNode }) {
   return <div className="head"><div><h1>{title}</h1>{text && <p className="muted">{text}</p>}</div>{children && <div className="row">{children}</div>}</div>;
@@ -29,10 +30,6 @@ export function SearchField({ value, onChange, label }: { value: string; onChang
 export function Tabs<T extends string>({ items, value, onChange, label }: { items: readonly (T | [T, number])[]; value: T; onChange: (v: T) => void; label: string }) {
   return <div className="tabs" role="group" aria-label={label}>{items.map(i => { const [t, n] = Array.isArray(i) ? i : [i, undefined]; return <button key={t} type="button" aria-pressed={t === value} onClick={() => onChange(t)}>{t}{n !== undefined && <span>{n}</span>}</button>; })}</div>;
 }
-export function Order({ first, last, onMove, name }: { first: boolean; last: boolean; onMove: (by: number) => void; name: string }) {
-  return <div className="order"><button type="button" className="icon" disabled={first} aria-label={`Move ${name} up`} onClick={() => onMove(-1)}><ArrowUp size={18} /></button><button type="button" className="icon" disabled={last} aria-label={`Move ${name} down`} onClick={() => onMove(1)}><ArrowDown size={18} /></button></div>;
-}
-
 export function Modal({ title, onClose, children, wide }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean }) {
   const box = useRef<HTMLDivElement>(null), close = useRef(onClose);
   useEffect(() => { close.current = onClose; });
@@ -43,11 +40,33 @@ export function Confirm({ title, text, action, onYes, onNo }: { title: string; t
   return <Modal title={title} onClose={onNo}><p>{text}</p><div className="row"><button type="button" className="btn is-danger" onClick={onYes}>{action}</button><button type="button" className="btn is-line" onClick={onNo}>Cancel</button></div></Modal>;
 }
 
-/** Upload button with a preview of the current picture. */
+const TYPES = 'image/png,image/jpeg,image/webp,image/gif,image/avif';
+/** Lets files be dropped from the computer. Dragging things inside the page is ignored. */
+function useFileDrop(onFiles: (f: File[]) => void) {
+  const [over, setOver] = useState(false), files = (e: DragEvent) => e.dataTransfer.types.includes('Files');
+  return { over, drop: { onDragOver: (e: DragEvent) => { if (files(e)) { e.preventDefault(); setOver(true); } }, onDragLeave: (e: DragEvent) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setOver(false); }, onDrop: (e: DragEvent) => { if (files(e)) { e.preventDefault(); setOver(false); onFiles([...e.dataTransfer.files]); } } } };
+}
+function useReader(max?: number) {
+  const { toast } = useAdmin(), [busy, setBusy] = useState(false);
+  const read = async (files: File[], done: (src: string) => void) => { setBusy(true); for (const f of files) try { done(await readPhoto(f, max)); } catch (e) { toast((e as Error).message); } setBusy(false); };
+  return { busy, read };
+}
+
+/** One photo: click to choose it or drop it from the computer. */
 export function Photo({ label, value, onChange, shape = 'square', max, hint }: { label: string; value: string; onChange: (src: string) => void; shape?: 'square' | 'wide' | 'tall'; max?: number; hint?: string }) {
-  const { toast } = useAdmin(), id = useId(), [busy, setBusy] = useState(false);
-  const pickFile = async (f?: File) => { if (!f) return; setBusy(true); try { onChange(await readPhoto(f, max)); } catch (e) { toast((e as Error).message); } setBusy(false); };
-  return <div className="field photo"><span className="lab">{label}</span><label htmlFor={id} className={`drop is-${shape}`}>{value ? <img src={pic(value, 640)} alt="" /> : <ImagePlus size={28} aria-hidden />}<span>{busy ? 'Loading…' : value ? 'Change photo' : 'Upload photo'}</span></label><input id={id} className="sr" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif" aria-label={label} onChange={e => { void pickFile(e.target.files?.[0]); e.target.value = ''; }} />{hint && <small>{hint}</small>}</div>;
+  const id = useId(), { busy, read } = useReader(max), take = (f: File[]) => void read(f.slice(0, 1), onChange), { over, drop } = useFileDrop(take);
+  return <div className="field photo"><span className="lab">{label}</span><label htmlFor={id} {...drop} className={`drop is-${shape}${over ? ' is-over' : ''}`}>{value ? <img src={pic(value, 640)} alt="" /> : <ImagePlus size={28} aria-hidden />}<span>{over ? 'Drop it here' : busy ? 'Loading…' : value ? 'Change photo' : 'Click or drop a photo'}</span></label><input id={id} className="sr" type="file" accept={TYPES} aria-label={label} onChange={e => { take([...(e.target.files ?? [])]); e.target.value = ''; }} />{hint && <small>{hint}</small>}</div>;
+}
+
+/** A product's photos: drop files in, drag to reorder. The first one is the main photo. */
+export function PhotoGrid({ images, onChange }: { images: string[]; onChange: (change: (now: string[]) => string[]) => void }) {
+  const id = useId(), { busy, read } = useReader(), take = (f: File[]) => void read(f, src => onChange(now => (now.includes(src) ? now : [...now, src]))), { over, drop } = useFileDrop(take);
+  return (
+    <div className={`photozone${over ? ' is-over' : ''}`} {...drop}><p className="muted">Drop photos here from your computer. Drag a photo to move it; the first one is the main photo.</p>
+      <SortList grid as="div" className="photos" items={images} id={x => x} onChange={next => onChange(() => next)} after={<div className="photo"><label htmlFor={id} className="drop"><ImagePlus size={30} aria-hidden /><span>{busy ? 'Loading…' : 'Add photos'}</span></label><input id={id} className="sr" type="file" multiple accept={TYPES} aria-label="Add photos" onChange={e => { take([...(e.target.files ?? [])]); e.target.value = ''; }} /></div>}>
+        {(src, i) => <div className="shotbox" key={src}><SortItem as="div" id={src} className="shot" whole name={`Photo ${i + 1}, drag to move`}><img src={pic(src, 384)} alt={`Photo ${i + 1}`} draggable={false} /></SortItem>{i === 0 && <span className="shot__main">Main photo</span>}<button type="button" className="icon shot__x" aria-label={`Remove photo ${i + 1}`} onClick={() => onChange(now => now.filter(x => x !== src))}><X size={17} /></button></div>}
+      </SortList>{over && <div className="photozone__hint">Drop your photos here</div>}</div>
+  );
 }
 
 /** Simple text editor: bold, headings and lists. */

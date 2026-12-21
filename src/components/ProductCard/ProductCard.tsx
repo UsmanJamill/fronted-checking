@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { discount, isAvailable, slug, thumb } from '@/lib/format';
 import type { Product } from '@/lib/types';
 import { useShop } from '@/store/ShopProvider';
+import { BgPhoto } from '../Common/Photo';
 import { CardPrice } from '../Common/Price';
 
 function Actions({ product: p, tip }: { product: Product; tip: string }) {
@@ -14,8 +15,8 @@ function Actions({ product: p, tip }: { product: Product; tip: string }) {
   const cls = `pr pr_atc cd br__40 bgw tc dib cb chp ${tip}`;
   return (
     <>
-      <a href={`/products/${p.handle}`} role="button" className={`pr nt_add_qv js_add_qv cd br__40 pl__25 pr__25 bgw tc dib ${tip}`} onClick={e => { e.preventDefault(); setModal({ kind: 'quickview', handle: p.handle }); }}><span className="tt_txt">Quick view</span><i className="iccl iccl-eye" /><span>Quick view</span></a>
-      {stock ? <a href={`/products/${p.handle}`} role="button" className={cls} onClick={e => { e.preventDefault(); if (one) addToCart(p, p.variants[0]); else setModal({ kind: 'quickshop', handle: p.handle }); }}>{body}</a> : <Link href={`/products/${p.handle}`} prefetch={false} className={cls}>{body}</Link>}
+      <a href={`/products/${p.handle}`} role="button" className={`pr nt_add_qv js_add_qv cd br__40 pl__25 pr__25 bgw tc dib ${tip}`} onClick={e => { e.preventDefault(); setModal({ kind: 'quickview', handle: p.handle, product: p }); }}><span className="tt_txt">Quick view</span><i className="iccl iccl-eye" /><span>Quick view</span></a>
+      {stock ? <a href={`/products/${p.handle}`} role="button" className={cls} onClick={e => { e.preventDefault(); if (one) addToCart(p, p.variants[0]); else setModal({ kind: 'quickshop', handle: p.handle, product: p }); }}>{body}</a> : <Link href={`/products/${p.handle}`} prefetch={false} className={cls}>{body}</Link>}
     </>
   );
 }
@@ -30,8 +31,8 @@ export function ProductCard({ product: p, cols = 'col-lg-3 col-md-3 col-6', list
     <div className={`${cols} pr_animated done mt__30 pr_grid_item${list ? ' pr_list_item' : ''} product nt_pr desgin__1`}><div className="product-inner pr">
       <div className="product-image pr oh lazyloadt4sed">
         {(off > 0 || !stock) && <span className="tc nt_labels pa pe_none cw">{!stock ? <span className="nt_label out_stock">Sold out</span> : <span className="onsale nt_label"><span>-{off}%</span></span>}</span>}
-        <Link className="db" href={href} prefetch={false} aria-label={p.title}><div className="pr_lazy_img main-img nt_img_ratio nt_bg_lz lazyloadt4sed" style={{ paddingTop: `${main.r * 100}%`, backgroundImage: `url("${thumb(main.src, 640)}")` }} /></Link>
-        {back && <div className="hover_img pa pe_none t__0 l__0 r__0 b__0 op__0"><div className="pr_lazy_img back-img pa nt_bg_lz lazyloadt4sed" style={{ paddingTop: `${back.r * 100}%`, backgroundImage: `url("${thumb(back.src, 640)}")` }} /></div>}
+        <Link className="db" href={href} prefetch={false} aria-label={p.title}><BgPhoto className="pr_lazy_img main-img nt_img_ratio" src={thumb(main.src, 640)} style={{ paddingTop: `${main.r * 100}%` }} /></Link>
+        {back && <div className="hover_img pa pe_none t__0 l__0 r__0 b__0 op__0"><BgPhoto className="pr_lazy_img back-img pa" src={thumb(back.src, 640)} style={{ paddingTop: `${back.r * 100}%` }} /></div>}
         <div className="hover_button op__0 tc pa flex column ts__03 des_btns_pr_1 has_sizelistt4_false has_2btnst4_pr"><Actions product={p} tip="ttip_nt tooltip_top_left" /></div>
       </div>
       <div className={`product-info${list ? '' : ' mt__15'}`}>

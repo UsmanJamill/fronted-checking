@@ -1,12 +1,12 @@
 'use client';
-import { ArrowLeft, Plus, Star, Trash2 } from 'lucide-react';
+import { ArrowLeft, Plus, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { money } from '@/lib/format';
 import { useAdmin } from '../AdminProvider';
 import type { AProduct, AVariant } from '../types';
-import { Card, Confirm, Empty, Field, Head, Photo, RichText, SearchField, Select, Tabs, Toggle } from '../ui';
+import { Card, Confirm, Empty, Field, Head, PhotoGrid, RichText, SearchField, Select, Tabs, Toggle } from '../ui';
 import { LOW, pic, stockOf, uid } from '../util';
 
 const VIEWS = ['All', 'Low stock', 'Out of stock', 'Hidden'] as const;
@@ -58,8 +58,7 @@ function Editor({ start }: { start?: AProduct }) {
       <Head title={start ? start.title : 'Add product'}><button type="submit" className="btn">Save product</button></Head>
       <div className="cols is-order"><div>
           <Card title="Details"><Field label="Product name" value={p.title} error={errors.title} onChange={e => set({ title: e.target.value })} /><RichText label="Description" value={p.html} onChange={html => set({ html })} /></Card>
-          <Card title="Photos"><p className="muted">The first photo is the main one.</p><div className="photos">{p.images.map((src, i) => <div key={src.slice(-40) + i} className="shot"><img src={pic(src, 384)} alt={`Photo ${i + 1}`} /><div>{i === 0 ? <span>Main</span> : <button type="button" className="icon" aria-label={`Make photo ${i + 1} the main photo`} onClick={() => set({ images: [src, ...p.images.filter((_, k) => k !== i)] })}><Star size={17} /></button>}<button type="button" className="icon" aria-label={`Remove photo ${i + 1}`} onClick={() => set({ images: p.images.filter((_, k) => k !== i) })}><Trash2 size={17} /></button></div></div>)}
-              <Photo label="Add a photo" value="" onChange={src => set({ images: [...p.images, src] })} /></div>{errors.images && <span className="err" role="alert">{errors.images}</span>}</Card>
+          <Card title="Photos"><PhotoGrid images={p.images} onChange={change => setP(o => ({ ...o, images: change(o.images) }))} />{errors.images && <span className="err" role="alert">{errors.images}</span>}</Card>
           <Card title="Price and stock"><Select label="Does this product have options?" value={p.option} options={[['', 'No, one version only'], ['Color', 'Yes, different colours'], ['Style', 'Yes, different styles'], ['Size', 'Yes, different sizes'], ['Material', 'Yes, different materials']]} onChange={e => { const option = e.target.value; set({ option, variants: option ? p.variants : [{ ...p.variants[0], name: '' }] }); }} />
             {p.variants.map(row)}{many && <button type="button" className="btn is-line" onClick={() => set({ variants: [...p.variants, { ...blank(), price: p.variants[0].price, old: p.variants[0].old }] })}><Plus size={18} />Add {p.option === 'Color' ? 'colour' : p.option.toLowerCase()}</button>}</Card></div>
         <div><Card title="On the website"><Toggle label={p.visible ? 'Shown' : 'Hidden'} hint="Hidden products cannot be found or ordered." checked={p.visible} onChange={visible => set({ visible })} /></Card>

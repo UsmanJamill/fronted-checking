@@ -5,8 +5,9 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useAdmin } from '../AdminProvider';
 import type { APage, Menu } from '../types';
-import { Card, Confirm, Empty, Field, Head, Order, RichText, Select, Toggle } from '../ui';
-import { move, uid } from '../util';
+import { Card, Confirm, Empty, Field, Head, RichText, Select, Toggle } from '../ui';
+import { Grip, SortItem, SortList } from '../ui/Sort';
+import { uid } from '../util';
 import { places } from './Homepage';
 
 const isEmpty = (p: APage) => !p.html.replace(/<[^>]+>|&nbsp;|\s/g, '');
@@ -33,10 +34,10 @@ export function Menus() {
   const { data, save } = useAdmin(), [menus, setMenus] = useState(data.menus), [gone, setGone] = useState<Menu | null>(null), options = places(data), changed = menus !== data.menus;
   const set = (m: Menu, patch: Partial<Menu>) => setMenus(l => l.map(x => (x.id === m.id ? { ...x, ...patch } : x))), store = () => { const clean = menus.map(m => ({ ...m, title: m.title.trim() || 'Menu', links: m.links.filter(l => l.title.trim()) })); if (save({ menus: clean }, 'Menus saved')) setMenus(clean); };
   return (
-    <><Head title="Menus" text="The links at the top of your website."><button type="button" className="btn is-line" onClick={() => setMenus(l => [...l, { id: uid(), title: 'New menu', links: [] }])}><Plus size={18} />Add menu</button><button type="button" className="btn" disabled={!changed} onClick={store}>Save menus</button></Head>
-      {menus.map((m, i) => <Card key={m.id}><div className="menu__head"><Order first={i === 0} last={i === menus.length - 1} name={m.title} onMove={by => setMenus(l => move(l, i, by))} /><Field label="Menu name" value={m.title} onChange={e => set(m, { title: e.target.value })} /><button type="button" className="icon" aria-label={`Delete menu ${m.title}`} onClick={() => setGone(m)}><Trash2 size={18} /></button></div>
-        <ul className="links">{m.links.map((l, j) => { const edit = (patch: Partial<typeof l>) => set(m, { links: m.links.map(x => (x.id === l.id ? { ...x, ...patch } : x)) }); return <li key={l.id}><Order first={j === 0} last={j === m.links.length - 1} name={l.title} onMove={by => set(m, { links: move(m.links, j, by) })} /><Field label="Link text" value={l.title} onChange={e => edit({ title: e.target.value })} /><Select label="Opens" value={l.href} options={options.some(o => o[0] === l.href) ? options : [...options, [l.href, l.href]]} onChange={e => edit({ href: e.target.value })} /><button type="button" className="icon" aria-label={`Delete link ${l.title}`} onClick={() => set(m, { links: m.links.filter(x => x.id !== l.id) })}><Trash2 size={18} /></button></li>; })}</ul>
-        <button type="button" className="btn is-line is-small" onClick={() => set(m, { links: [...m.links, { id: uid(), title: 'New link', href: '/collections/all' }] })}><Plus size={18} />Add link</button></Card>)}
+    <><Head title="Menus" text="The links at the top of your website. Drag to change the order."><button type="button" className="btn is-line" onClick={() => setMenus(l => [...l, { id: uid(), title: 'New menu', links: [] }])}><Plus size={18} />Add menu</button><button type="button" className="btn" disabled={!changed} onClick={store}>Save menus</button></Head>
+      <SortList as="div" items={menus} id={m => m.id} onChange={setMenus}>{m => <SortItem as="div" key={m.id} id={m.id}><Card><div className="menu__head"><Grip name={`menu ${m.title}`} /><Field label="Menu name" value={m.title} onChange={e => set(m, { title: e.target.value })} /><button type="button" className="icon" aria-label={`Delete menu ${m.title}`} onClick={() => setGone(m)}><Trash2 size={18} /></button></div>
+        <SortList items={m.links} id={l => l.id} className="links" onChange={links => set(m, { links })}>{l => { const edit = (patch: Partial<typeof l>) => set(m, { links: m.links.map(x => (x.id === l.id ? { ...x, ...patch } : x)) }); return <SortItem key={l.id} id={l.id}><Grip name={`link ${l.title}`} /><Field label="Link text" value={l.title} onChange={e => edit({ title: e.target.value })} /><Select label="Opens" value={l.href} options={options.some(o => o[0] === l.href) ? options : [...options, [l.href, l.href]]} onChange={e => edit({ href: e.target.value })} /><button type="button" className="icon" aria-label={`Delete link ${l.title}`} onClick={() => set(m, { links: m.links.filter(x => x.id !== l.id) })}><Trash2 size={18} /></button></SortItem>; }}</SortList>
+        <button type="button" className="btn is-line is-small" onClick={() => set(m, { links: [...m.links, { id: uid(), title: 'New link', href: '/collections/all' }] })}><Plus size={18} />Add link</button></Card></SortItem>}</SortList>
       {changed && <div className="savebar is-always"><span>You have unsaved changes.</span><button type="button" className="btn" onClick={store}>Save menus</button></div>}
       {gone && <Confirm title={`Delete “${gone.title}”?`} text="The menu and its links will go when you save." action="Delete menu" onNo={() => setGone(null)} onYes={() => { setMenus(l => l.filter(x => x.id !== gone.id)); setGone(null); }} />}</>
   );

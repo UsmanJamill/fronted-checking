@@ -11,7 +11,6 @@ export const sameDay = (a: Date, b: Date) => a.toDateString() === b.toDateString
 /** 0300 1234567 → 923001234567 */
 export const waNumber = (phone: string) => phone.replace(/\D/g, '').replace(/^00/, '').replace(/^0/, '92');
 export const waLink = (phone: string, text: string) => `https://wa.me/${waNumber(phone)}?text=${encodeURIComponent(text)}`;
-export const move = <T,>(list: T[], from: number, by: number) => { const to = from + by; if (to < 0 || to >= list.length) return list; const next = [...list]; [next[from], next[to]] = [next[to], next[from]]; return next; };
 /** Own pictures go through the resizer; freshly uploaded ones are used as they are. */
 export const pic = (src: string, w = 256) => (!src || src.startsWith('data:') || src.endsWith('.svg') ? src : `/_next/image?url=${encodeURIComponent(src)}&w=${w}&q=75`);
 

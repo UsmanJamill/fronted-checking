@@ -15,3 +15,6 @@
 @media (max-width: 767px) { .fc-auto.is-cats { --per: 3; } .fc-auto.is-products { --per: 2; margin: 0 -7px; } .is-products .fc-auto__cell { padding: 0 7px 5px; } .fc-cat { padding: 6px; font-size: 14px; } .fc-auto__btn { width: 36px; height: 36px; line-height: 34px; } .fc-section { margin-top: 50px; } }
 @media (max-width: 767px) { .is-products .fc-auto__btn { display: none; } }
 @media (max-width: 1024px) { #nt_footer { padding-bottom: 60px; background: var(--fc-primary); } #nt_wrapper { padding-bottom: 0 !important; } body { padding-bottom: 0 !important; } }
+@media (min-width: 768px) { .fc-auto.is-cats { padding: 0 62px; } .fc-auto.is-cats .fc-auto__btn.is-prev { left: 6px; } .fc-auto.is-cats .fc-auto__btn.is-next { right: 6px; } }
+@media (min-width: 1025px) { .fc-auto.is-products { margin: 0; padding: 0 45px; } .fc-auto.is-products .fc-auto__btn.is-prev { left: 2px; } .fc-auto.is-products .fc-auto__btn.is-next { right: 2px; } }
+@media (max-width: 767px) { .fc-auto__btn { display: none; } }

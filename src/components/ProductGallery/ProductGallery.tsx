@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { thumb } from '@/lib/format';
 import type { Product } from '@/lib/types';
+import { BgPhoto, BoxPhoto } from '../Common/Photo';
 import { Carousel, type CarouselHandle } from '../Common/Carousel';
 import { Lightbox } from './Lightbox';
 
@@ -17,8 +18,8 @@ export function ProductGallery({ product: p, imageId, badge, quick = false }: { 
     const b = e.currentTarget.getBoundingClientRect(); setZoom({ x: ((e.clientX - b.left) / b.width) * 100, y: ((e.clientY - b.top) / b.height) * 100 });
   };
   const tallest = Math.min(1.1, Math.max(...p.images.map(x => x.r)));
-  const slides = p.images.map((x, i) => <div key={x.id} className="img_ptw p_ptw js-sl-item p-item sp-pr-gallery__img w__100"><div className="pr oh nt_bg_lz" style={{ paddingTop: `${x.r * 100}%` }}><img src={thumb(x.src, 1080)} alt={`${p.title}${i ? `, view ${i + 1}` : ''}`} className="w__100 t4s-media-img lazyloadt4sed" loading={i ? 'lazy' : 'eager'} draggable={false} /></div></div>);
-  if (quick) return <div className="pr oh"><div className="images"><Carousel ref={main} loop dots arrows className="product-images-slider tc equal_nt nt_slider nt_carousel_qv p-thumb_qv nt_contain ratio_imgtrue position_8">{p.images.map(x => <div key={x.id} className="js-sl-item q-item w__100"><span className="db nt_bg_lz lazyloadt4sed fc-contain" style={{ paddingTop: `${tallest * 100}%`, backgroundImage: `url("${thumb(x.src, 1080)}")` }} /></div>)}</Carousel></div>{badge}</div>;
+  const slides = p.images.map((x, i) => <div key={x.id} className="img_ptw p_ptw js-sl-item p-item sp-pr-gallery__img w__100"><BoxPhoto box="pr oh" boxStyle={{ paddingTop: `${x.r * 100}%` }} src={thumb(x.src, 1080)} alt={`${p.title}${i ? `, view ${i + 1}` : ''}`} className="w__100 t4s-media-img" loading={i ? 'lazy' : 'eager'} draggable={false} /></div>);
+  if (quick) return <div className="pr oh"><div className="images"><Carousel ref={main} loop dots arrows className="product-images-slider tc equal_nt nt_slider nt_carousel_qv p-thumb_qv nt_contain ratio_imgtrue position_8">{p.images.map(x => <div key={x.id} className="js-sl-item q-item w__100"><BgPhoto className="fc-contain" src={thumb(x.src, 1080)} style={{ paddingTop: `${tallest * 100}%` }} /></div>)}</Carousel></div>{badge}</div>;
   return (
     <div className="row theiaStickySidebar">
       <div className="col-12 col_thumb">
@@ -29,7 +30,7 @@ export function ProductGallery({ product: p, imageId, badge, quick = false }: { 
         <div className="p_group_btns pa flex"><button type="button" className="br__40 tc flex al_center fl_center bghp_ show_btn_pr_gallery ttip_nt tooltip_top_left" onClick={() => setFull(true)}><i className="las la-expand-arrows-alt" /><span className="tt_txt">Click to enlarge</span></button></div>
       </div>
       {p.images.length > 1 && <div className="col-12 col_nav nav_medium"><Carousel ref={thumbs} className="p-nav ratio_imgtrue row equal_nt nt_contain position_8 nt_slider pr_carousel p-nav-ready" cellClass="col-3 fc-nav-cell">
-        {p.images.map((x, i) => <div key={x.id} role="button" tabIndex={0} aria-label={`Show image ${i + 1}`} aria-current={i === at} className={`n-item js-sl-item${i === at ? ' is-nav-selected' : ''}`} onClick={() => main.current?.go(i)} onKeyDown={e => e.key === 'Enter' && main.current?.go(i)}><div className="nt_bg_lz pr oh" style={{ paddingTop: `${x.r * 100}%` }}><img className="t4s-media-img lazyloadt4sed" src={thumb(x.src, 256)} alt="" draggable={false} /></div></div>)}
+        {p.images.map((x, i) => <div key={x.id} role="button" tabIndex={0} aria-label={`Show image ${i + 1}`} aria-current={i === at} className={`n-item js-sl-item${i === at ? ' is-nav-selected' : ''}`} onClick={() => main.current?.go(i)} onKeyDown={e => e.key === 'Enter' && main.current?.go(i)}><BoxPhoto box="pr oh" boxStyle={{ paddingTop: `${x.r * 100}%` }} className="t4s-media-img" src={thumb(x.src, 256)} alt="" draggable={false} /></div>)}
       </Carousel></div>}
       {zoom && <div className="fc-zoom" aria-hidden style={{ backgroundImage: `url("${img.src}")`, backgroundPosition: `${zoom.x}% ${zoom.y}%` }} />}
       {full && <Lightbox images={p.images} start={at} title={p.title} onClose={i => { setFull(false); main.current?.go(i); }} />}

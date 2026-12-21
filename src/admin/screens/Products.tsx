@@ -17,10 +17,10 @@ const fits = (p: AProduct, v: View) => v === 'All' || (v === 'Hidden' ? !p.visib
 export function Products() {
   const { data: { products, categories }, save } = useAdmin(), params = useSearchParams(), router = useRouter(), [q, setQ] = useState(''), [cat, setCat] = useState('');
   const asked = params.get('show') as View, view = VIEWS.includes(asked) ? asked : 'All', words = q.trim().toLowerCase();
-  const list = products.filter(p => fits(p, view) && (!cat || p.categories.includes(cat)) && (!words || `${p.title} ${p.variants.map(v => v.sku).join(' ')}`.toLowerCase().includes(words)));
+  const list = products.filter(p => fits(p, view) && (!cat || p.categories.includes(cat)) && (!words || p.title.toLowerCase().includes(words)));
   return (
     <><Head title="Products" text={`${products.length} products`}><Link className="btn" href="/admin/products/new"><Plus size={18} />Add product</Link></Head>
-      <div className="tools"><Tabs label="Show products" items={VIEWS.map(v => [v, products.filter(p => fits(p, v)).length] as [View, number])} value={view} onChange={v => router.replace(v === 'All' ? '/admin/products' : `/admin/products?show=${encodeURIComponent(v)}`)} /><Select hideLabel label="Category" value={cat} onChange={e => setCat(e.target.value)} options={[['', 'All categories'], ...categories.map(c => [c.id, c.title] as [string, string])]} /><SearchField label="Search by name or SKU" value={q} onChange={setQ} /></div>
+      <div className="tools"><Tabs label="Show products" items={VIEWS.map(v => [v, products.filter(p => fits(p, v)).length] as [View, number])} value={view} onChange={v => router.replace(v === 'All' ? '/admin/products' : `/admin/products?show=${encodeURIComponent(v)}`)} /><Select hideLabel label="Category" value={cat} onChange={e => setCat(e.target.value)} options={[['', 'All categories'], ...categories.map(c => [c.id, c.title] as [string, string])]} /><SearchField label="Search by name" value={q} onChange={setQ} /></div>
       {list.length ? <div className="card is-flush"><table className="table is-products"><thead><tr><th>Product</th><th>Price</th><th>Stock</th><th>On website</th></tr></thead><tbody>{list.map(p => { const lo = Math.min(...p.variants.map(v => v.price)), hi = Math.max(...p.variants.map(v => v.price)), n = stockOf(p), v = p.variants[0]; return (
         <tr key={p.id} onClick={() => router.push(`/admin/products/${p.id}`)}><td><div className="cell"><img src={pic(p.images[0] ?? '', 128)} alt="" width={52} height={52} /><span><Link href={`/admin/products/${p.id}`} onClick={e => e.stopPropagation()}>{p.title}</Link><small>{p.categories.map(c => categories.find(x => x.id === c)?.title).filter(Boolean).join(', ') || 'No category'}</small></span></div></td>
           <td data-l="Price">{lo === hi ? money(lo) : `${money(lo)} to ${money(hi)}`}{lo === hi && v.old > v.price && <small><s>{money(v.old)}</s></small>}</td><td data-l="Stock"><span className={n === 0 ? 'stock is-out' : p.variants.some(x => x.stock <= LOW) ? 'stock is-low' : 'stock'}>{n === 0 ? 'Out of stock' : `${n} in stock`}</span>{p.option && <small>{p.variants.length} options</small>}</td>
@@ -29,7 +29,7 @@ export function Products() {
   );
 }
 
-const blank = (): AVariant => ({ id: uid(), name: '', price: 0, old: 0, stock: 0, sku: '', swatch: '', photos: [] });
+const blank = (): AVariant => ({ id: uid(), name: '', price: 0, old: 0, stock: 0, swatch: '', photos: [] });
 const slug = (s: string) => s.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 export function ProductEditor({ id }: { id?: string }) {
@@ -55,7 +55,7 @@ function Editor({ start }: { start?: AProduct }) {
   const addPhoto = (i: number, src: string) => setP(o => ({ ...o, images: o.images.includes(src) ? o.images : [...o.images, src], variants: o.variants.map((v, k) => (k === i && !v.photos.includes(src) ? { ...v, photos: [...v.photos, src] } : v)) }));
   const row = (v: AVariant, i: number) => <SortItem as="div" id={v.id} className={many ? 'variant' : ''} key={v.id}>{many && <div className="variant__head"><Grip name={v.name || p.option} /><Field label={`${p.option} name`} value={v.name} placeholder={p.option === 'Color' ? 'Black' : 'With side table'} error={errors[`name${i}`]} onChange={e => setV(i, { name: e.target.value })} /><button type="button" className="icon" aria-label={`Remove ${v.name || 'option'}`} disabled={p.variants.length === 1} onClick={() => set({ variants: p.variants.filter((_, k) => k !== i) })}><Trash2 size={18} /></button></div>}
     {many && <OptionLook option={p.option} name={v.name} swatch={v.swatch} photos={v.photos} images={p.images} onSwatch={swatch => setV(i, { swatch })} onPhotos={photos => setV(i, { photos })} onNew={src => addPhoto(i, src)} />}
-    <div className="grid4"><Field label="Price (PKR)" inputMode="numeric" value={v.price || ''} error={errors[`price${i}`]} onChange={e => setV(i, { price: number(e.target.value) })} /><Field label="Old price" inputMode="numeric" value={v.old || ''} error={errors[`old${i}`]} hint="Shown crossed out" onChange={e => setV(i, { old: number(e.target.value) })} /><Field label="Stock" inputMode="numeric" value={v.stock} onChange={e => setV(i, { stock: number(e.target.value) })} /><Field label="SKU" value={v.sku} onChange={e => setV(i, { sku: e.target.value })} /></div></SortItem>;
+    <div className="grid3"><Field label="Price (PKR)" inputMode="numeric" value={v.price || ''} error={errors[`price${i}`]} onChange={e => setV(i, { price: number(e.target.value) })} /><Field label="Old price" inputMode="numeric" value={v.old || ''} error={errors[`old${i}`]} hint="Shown crossed out" onChange={e => setV(i, { old: number(e.target.value) })} /><Field label="Stock" inputMode="numeric" value={v.stock} onChange={e => setV(i, { stock: number(e.target.value) })} /></div></SortItem>;
   return (
     <form onSubmit={submit} noValidate><Link className="back" href="/admin/products"><ArrowLeft size={18} />Products</Link>
       <Head title={start ? start.title : 'Add product'}><button type="submit" className="btn">Save product</button></Head>

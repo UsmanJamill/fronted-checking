@@ -2,7 +2,7 @@ import type { OrderItem, Profile } from '@/lib/types';
 
 export const STATUSES = ['New', 'Confirmed', 'On the way', 'Completed', 'Cancelled'] as const;
 export type Status = (typeof STATUSES)[number];
-export interface AVariant { id: string; name: string; price: number; /** price before the sale, 0 for none */ old: number; stock: number; sku: string; /** colour or small picture for the option circle, '' for none */ swatch: string; /** which of the product's photos show this option */ photos: string[] }
+export interface AVariant { id: string; name: string; price: number; /** price before the sale, 0 for none */ old: number; stock: number; /** colour or small picture for the option circle, '' for none */ swatch: string; /** which of the product's photos show this option */ photos: string[] }
 export interface AProduct { id: string; title: string; html: string; categories: string[]; /** '' when there are no options */ option: string; variants: AVariant[]; images: string[]; visible: boolean; created: string }
 export interface ACategory { id: string; title: string; image: string; visible: boolean }
 export interface AOrder { number: string; date: string; status: Status; payment: 'Cash on delivery' | 'Bank transfer'; paid: boolean; customer: Profile; items: OrderItem[]; note: string; /** placed on the website in this browser */ real: boolean }

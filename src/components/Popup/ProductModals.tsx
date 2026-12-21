@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react';
 import { discount, mainPhoto, thumb } from '@/lib/format';
 import type { Product } from '@/lib/types';
 import { useShop } from '@/store/ShopProvider';
-import { ContactForm } from '../Common/ContactForm';
 import { BgPhoto } from '../Common/Photo';
 import { PriceParts } from '../Common/Price';
 import { ProductForm } from '../Product/ProductForm';
@@ -13,10 +12,10 @@ import { useVariant } from '../Product/useVariant';
 import { ProductGallery } from '../ProductGallery/ProductGallery';
 import { Modal } from './Modal';
 
-/** Quick view, quick shop and "Ask a Question". Cards pass their product along, so these open without waiting. */
+/** Quick view and quick shop. Cards pass their product along, so these open without waiting. */
 export function ProductModals() {
   const { modal, setModal } = useShop(), [found, setFound] = useState<Product | null>(null), [failed, setFailed] = useState(false);
-  const handle = modal && modal.kind !== 'ask' && !modal.product ? modal.handle : ''; // only a cart line has to be looked up
+  const handle = modal && !modal.product ? modal.handle : ''; // only a cart line has to be looked up
   useEffect(() => {
     setFound(null); setFailed(false); if (!handle) return;
     const c = new AbortController();
@@ -25,7 +24,6 @@ export function ProductModals() {
   }, [handle]);
   if (!modal) return null;
   const close = () => setModal(null), p = modal.product ?? (found?.handle === modal.handle ? found : null);
-  if (modal.kind === 'ask') return <Modal onClose={close} label="Ask a Question"><div className="fc-ask bgw"><h3 className="tc mg__0 mb__20">Ask a Question</h3><ContactForm idPrefix="ask" subject={modal.title} /></div></Modal>;
   if (!p) return failed ? <Modal onClose={close} label="Not available"><div className="fc-modal-load bgw"><p>This product could not be loaded.</p></div></Modal> : null;
   return <Modal onClose={close} label={modal.kind === 'quickview' ? 'Quick view' : 'Quick shop'}>{modal.kind === 'quickview' ? <QuickView key={p.id} p={p} close={close} /> : <QuickShop key={p.id} p={p} close={close} replace={modal.replace} />}</Modal>;
 }

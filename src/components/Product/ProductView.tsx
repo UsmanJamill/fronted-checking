@@ -16,7 +16,7 @@ export function Badge({ off, soldOut }: { off: number; soldOut: boolean }) {
 }
 
 export function ProductView({ product: p, description, crumb }: { product: Product; description: string; crumb?: { href: string; title: string } }) {
-  const [v, setV] = useVariant(p), { viewed, setModal, ready, addToCart } = useShop();
+  const [v, setV] = useVariant(p), { viewed, ready, addToCart } = useShop();
   const form = useRef<HTMLDivElement>(null), [stuck, setStuck] = useState(false), [qty, setQty] = useState(1);
   useEffect(() => { if (ready) viewed(p.handle); }, [ready, viewed, p.handle]);
   useEffect(() => {
@@ -35,8 +35,6 @@ export function ProductView({ product: p, description, crumb }: { product: Produ
           <div className="pr_short_des rtet4" dangerouslySetInnerHTML={{ __html: description }} />
           <div><p><strong>Note:</strong></p><p>After placing an order, you will receive a call from one of our representatives.<br /></p></div>
           <div ref={form}><ProductForm product={p} variant={v} onVariant={setV} /></div>
-          <div className="extra-link mt__35 fwsb"><a className="ajax_pp_js cd chp" href="#" role="button" onClick={e => { e.preventDefault(); setModal({ kind: 'ask', handle: p.handle, title: p.title }); }}>Ask a Question</a></div>
-          <div className="product_meta"><span className="sku_wrapper">SKU: <span className="sku value cb">{v.sku || 'N/A'}</span></span></div>
         </div></div></div>
       </div></div></div></div>
       {v.available && <div className={`fc-stick${stuck ? ' is-on' : ''}`} inert={!stuck}><div className="container flex al_center">

@@ -39,7 +39,7 @@ export function searchProducts(q: string, type = '') {
   const scored: [number, Product][] = [];
   for (const p of pool) {
     const title = p.title.toLowerCase(), kind = p.type.toLowerCase();
-    const rest = `${p.tags.join(' ')} ${p.text} ${p.variants.map(v => v.sku).join(' ')}`.toLowerCase();
+    const rest = `${p.tags.join(' ')} ${p.text}`.toLowerCase();
     let score = 0;
     for (const w of words) {
       const s = (title.includes(w) ? 10 : 0) + (title.startsWith(w) ? 3 : 0) + (kind.includes(w) ? 4 : 0) + (rest.includes(w) ? 1 : 0);

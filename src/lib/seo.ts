@@ -15,7 +15,7 @@ export function productMetadata(p: Product): Metadata {
 export function productJsonLd(p: Product) {
   const range = minPrice(p) !== maxPrice(p), availability = `https://schema.org/${isAvailable(p) ? 'InStock' : 'OutOfStock'}`;
   return JSON.stringify({
-    '@context': 'https://schema.org', '@type': 'Product', name: p.title, description: p.text, sku: p.variants[0].sku || undefined, image: p.images.map(i => SITE + encodeURI(i.src)),
+    '@context': 'https://schema.org', '@type': 'Product', name: p.title, description: p.text, image: p.images.map(i => SITE + encodeURI(i.src)),
     offers: { '@type': range ? 'AggregateOffer' : 'Offer', priceCurrency: 'PKR', ...(range ? { lowPrice: minPrice(p), highPrice: maxPrice(p), offerCount: p.variants.length } : { price: minPrice(p) }), availability, url: `${SITE}/products/${p.handle}` },
   }).replace(/</g, '\\u003c');
 }
